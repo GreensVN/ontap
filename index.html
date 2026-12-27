@@ -117,7 +117,7 @@
                 Thi thử (45p)
               </button>
               <button onclick="setMode('practice')" id="mode-practice" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-                Luyện tập (Xem ngay)
+                Luyện tập (Full đề cương)
               </button>
             </div>
 
@@ -192,7 +192,7 @@
         <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-slate-900">Phiếu trả lời</h3>
+              <h3 class="text-sm font-extrabold text-slate-900">Danh sách câu hỏi</h3>
               <span id="progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0/0</span>
             </div>
 
@@ -241,7 +241,7 @@
     <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeMobileDrawer()"></div>
     <div class="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-extrabold text-slate-900">Phiếu trả lời</h3>
+        <h3 class="font-extrabold text-slate-900">Danh sách câu hỏi</h3>
         <button onclick="closeMobileDrawer()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -899,6 +899,7 @@
       {
         id: 'essay_42',
         num: 42,
+        subject: 'history',
         subjectLabel: 'Lịch sử',
         badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
         prompt: 'Trình bày trách nhiệm của thế hệ trẻ Việt Nam hiện nay trong việc giữ gìn thành quả của Cách mạng tháng Tám năm 1945 và bảo vệ độc lập, chủ quyền dân tộc trong thời đại mới.',
@@ -921,6 +922,7 @@
       {
         id: 'essay_43',
         num: 43,
+        subject: 'history',
         subjectLabel: 'Lịch sử',
         badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
         prompt: 'Về cuộc Chiến tranh lạnh:\na) Vì sao cả Mỹ và Liên Xô đều buộc phải đi đến quyết định chấm dứt cuộc Chiến tranh lạnh?\nb) Nêu tác động tiêu cực và tác động tích cực của cuộc chạy đua vũ trang trong thời kì Chiến tranh lạnh đối với nhân loại.\nc) Nhận xét trách nhiệm của các nước trong việc ngăn chặn nguy cơ tái diễn chiến tranh hiện nay.',
@@ -960,6 +962,7 @@
       {
         id: 'essay_44',
         num: 44,
+        subject: 'geography',
         subjectLabel: 'Địa lí',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         prompt: 'Cho bảng số liệu: DOANH THU DU LỊCH DO CÁC CƠ SỞ LỮ HÀNH PHỤC VỤ Ở NƯỚC TA GIAI ĐOẠN 2010 – 2024 (Đơn vị: nghìn tỉ đồng).\na) Vẽ biểu đồ cột thể hiện Doanh thu du lịch nước ta, giai đoạn 2010 – 2024.\nb) Nhận xét sự thay đổi Doanh thu du lịch nước ta, giai đoạn 2010 – 2024.',
@@ -1014,6 +1017,7 @@
       {
         id: 'essay_45',
         num: 45,
+        subject: 'geography',
         subjectLabel: 'Địa lí',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         prompt: 'Cho bảng số liệu: TRỊ GIÁ XUẤT KHẨU VÀ NHẬP KHẨU HÀNG HÓA CỦA NƯỚC TA GIAI ĐOẠN 2010 – 2024 (Đơn vị: tỉ USD).\na) Vẽ biểu đồ cột thể hiện trị giá xuất khẩu giai đoạn 2010 – 2024.\nb) Nhận xét sự thay đổi trị giá xuất khẩu và trị giá nhập khẩu nước ta, giai đoạn 2010 – 2024.',
@@ -1090,11 +1094,27 @@
       shortList: [],
       answers: {
         mcq: {},
+        mcqSheet: {},
         tf: {},
         short: {}
       },
       essays: {}
     };
+
+    const MCQ_LETTERS = ['A', 'B', 'C', 'D'];
+
+    function getMcqCorrectLetter(q) {
+      const idx = q.options.indexOf(q.correct);
+      return idx >= 0 ? MCQ_LETTERS[idx] : '';
+    }
+
+    function isMcqCorrect(q) {
+      if (state.mode === 'exam') {
+        const sheetLetter = (state.answers.mcqSheet[q.id] || '').trim().toUpperCase();
+        return sheetLetter !== '' && sheetLetter === getMcqCorrectLetter(q);
+      }
+      return state.answers.mcq[q.id] === q.correct;
+    }
 
     /*************************************************************************
      * 4. CÁC HÀM TIỆN ÍCH (XÁO TRỘN, ĐỌC SỐ LINH HOẠT, MODAL)
@@ -1214,13 +1234,20 @@
     function setSubject(subj) {
       if (state.subject === subj) return;
       state.subject = subj;
-      startNewExam(true);
+      startNewExam(state.mode === 'exam');
     }
 
     function setMode(mode) {
       if (state.mode === mode) return;
       state.mode = mode;
-      startNewExam(false);
+      if (mode === 'practice') {
+        // Chế độ Luyện tập tự động mở toàn bộ đề cương (Sử & Địa) theo thứ tự chuẩn, vẫn đảo đáp án
+        state.subject = 'all';
+        startNewExam(false);
+      } else {
+        // Chế độ Thi thử giữ nguyên đảo đề đầy đủ
+        startNewExam(true);
+      }
     }
 
     function confirmShuffleExam() {
@@ -1238,15 +1265,14 @@
       clearInterval(state.timerInterval);
       state.submitted = false;
       state.reviewFilter = 'all';
-      state.answers = { mcq: {}, tf: {}, short: {} };
+      state.answers = { mcq: {}, mcqSheet: {}, tf: {}, short: {} };
 
       const filterBySubject = item => state.subject === 'all' || item.subject === state.subject;
 
+      // Luôn đảo ngẫu nhiên 4 phương án A/B/C/D ở cả Thi thử và Luyện tập
       const filteredMcq = RAW_MCQ.filter(filterBySubject).map(q => ({
         ...q,
-        options: shouldShuffle
-          ? shuffleArray([q.correct, ...q.distractors])
-          : [q.correct, ...q.distractors]
+        options: shuffleArray([q.correct, ...q.distractors])
       }));
       state.mcqList = shouldShuffle ? shuffleArray(filteredMcq) : filteredMcq;
 
@@ -1348,11 +1374,13 @@
       // ---------- PHẦN I: TRẮC NGHIỆM 4 ĐÁP ÁN ----------
       if (state.mcqList.length > 0) {
         let mcqCards = '';
-        const letters = ['A', 'B', 'C', 'D'];
+        const letters = MCQ_LETTERS;
 
         state.mcqList.forEach((q, idx) => {
           const userAns = state.answers.mcq[q.id];
-          const isCorrect = userAns === q.correct;
+          const sheetLetter = (state.answers.mcqSheet[q.id] || '').trim().toUpperCase();
+          const correctLetter = getMcqCorrectLetter(q);
+          const isCorrect = isMcqCorrect(q);
           const reveal = state.submitted || (state.mode === 'practice' && userAns !== undefined);
 
           if (state.submitted && state.reviewFilter === 'wrong' && isCorrect) {
@@ -1366,7 +1394,9 @@
 
           let optionsHtml = '';
           q.options.forEach((opt, optIdx) => {
-            const selected = userAns === opt;
+            const optLetter = letters[optIdx];
+            const selectedDraft = userAns === opt;
+            const selectedForGrade = state.mode === 'exam' ? (sheetLetter === optLetter) : selectedDraft;
             let optClass = 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700';
             let badgeClass = 'bg-slate-100 text-slate-600';
 
@@ -1374,13 +1404,13 @@
               if (opt === q.correct) {
                 optClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
                 badgeClass = 'bg-emerald-600 text-white';
-              } else if (selected && opt !== q.correct) {
+              } else if (selectedForGrade && opt !== q.correct) {
                 optClass = 'border-rose-400 bg-rose-50 text-rose-900';
                 badgeClass = 'bg-rose-600 text-white';
               } else {
                 optClass = 'border-slate-200 bg-slate-50/60 text-slate-500';
               }
-            } else if (selected) {
+            } else if (selectedDraft) {
               optClass = 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold ring-1 ring-indigo-600';
               badgeClass = 'bg-indigo-600 text-white';
             }
@@ -1389,16 +1419,28 @@
               <button type="button" onclick="selectMcq('${q.id}', ${optIdx})"
                 class="w-full text-left flex items-start gap-3 p-3 rounded-xl border transition ${optClass} ${state.submitted ? 'cursor-default' : 'cursor-pointer'}">
                 <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeClass}">
-                  ${letters[optIdx]}
+                  ${optLetter}
                 </span>
                 <span class="text-sm leading-relaxed">${escapeHtml(opt)}</span>
               </button>
             `;
           });
 
+          let statusPrefix = isCorrect ? 'Chính xác!' : 'Giải thích:';
+          if (state.mode === 'exam' && state.submitted) {
+            const draftCorrect = userAns === q.correct;
+            if (isCorrect) {
+              statusPrefix = `✓ Đã điền [${sheetLetter}] vào bảng đáp án — Chính xác!`;
+            } else if (sheetLetter) {
+              statusPrefix = `✗ Bảng đáp án ghi [${sheetLetter}] (Đáp án đúng: ${correctLetter})${draftCorrect ? ' — Bạn khoanh đúng trên đề nhưng điền nhầm vào bảng!' : ''}.`;
+            } else {
+              statusPrefix = `✗ Chưa điền vào bảng đáp án (Đáp án đúng: ${correctLetter})${draftCorrect ? ' — Bạn khoanh đúng trên đề nhưng quên chép vào bảng!' : ''}.`;
+            }
+          }
+
           const explainHtml = reveal ? `
             <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-900'}">
-              <strong>${isCorrect ? 'Chính xác!' : 'Giải thích:'}</strong> ${escapeHtml(q.explain)}
+              <strong>${statusPrefix}</strong> ${escapeHtml(q.explain)}
             </div>
           ` : '';
 
@@ -1422,7 +1464,79 @@
           `;
         });
 
-        if (mcqCards) {
+        // Bảng điền đáp án cuối Phần I (chỉ hiển thị trong chế độ Thi thử)
+        let answerSheetHtml = '';
+        if (state.mode === 'exam') {
+          let sheetCells = '';
+          state.mcqList.forEach((q, idx) => {
+            const val = (state.answers.mcqSheet[q.id] || '').trim().toUpperCase();
+            const correctLetter = getMcqCorrectLetter(q);
+            const isCorrect = isMcqCorrect(q);
+
+            let inputCls = 'border-slate-300 bg-white text-indigo-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100';
+            let subNote = '';
+            if (state.submitted) {
+              if (isCorrect) {
+                inputCls = 'border-emerald-500 bg-emerald-50 text-emerald-700';
+                subNote = '<div class="text-[10px] font-bold text-emerald-600 mt-0.5">✓ Đúng</div>';
+              } else {
+                inputCls = 'border-rose-400 bg-rose-50 text-rose-700';
+                subNote = `<div class="text-[10px] font-bold text-rose-600 mt-0.5">Đ/án: ${correctLetter}</div>`;
+              }
+            }
+
+            sheetCells += `
+              <div class="flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50/70">
+                <button type="button" onclick="scrollToQuestion('q-${q.id}')" class="text-[11px] font-bold text-slate-600 hover:text-indigo-600 mb-1.5 cursor-pointer">
+                  Câu ${idx + 1}
+                </button>
+                <input
+                  id="sheet-input-${idx}"
+                  type="text"
+                  maxlength="2"
+                  value="${escapeHtml(val)}"
+                  oninput="updateMcqSheet('${q.id}', this, ${idx})"
+                  ${state.submitted ? 'disabled' : ''}
+                  placeholder="—"
+                  autocomplete="off"
+                  class="w-11 h-10 text-center uppercase font-extrabold text-base rounded-lg border outline-none transition ${inputCls}" />
+                ${subNote}
+              </div>
+            `;
+          });
+
+          answerSheetHtml = `
+            <div id="mcq-answer-sheet" class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-4 sm:p-5 space-y-3.5 scroll-mt-24">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-indigo-800 uppercase tracking-wide">
+                    Bảng điền đáp án Phần I (Chấm điểm tại đây)
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Nhập chữ cái <strong>A, B, C</strong> hoặc <strong>D</strong> vào từng ô (hệ thống tự chuyển sang ô tiếp theo). Khoanh trên đề chỉ để nháp!
+                  </p>
+                </div>
+                <span class="self-start sm:self-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                  Bắt buộc điền
+                </span>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
+                ${sheetCells}
+              </div>
+            </div>
+          `;
+        }
+
+        if (mcqCards || (state.mode === 'exam' && answerSheetHtml && !state.submitted)) {
+          const examModeNotice = state.mode === 'exam' ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
+              <span><strong>Lưu ý Thi thử:</strong> Bấm vào đáp án trên đề để khoanh nháp, sau đó nhớ điền <strong>A / B / C / D</strong> vào <strong>Bảng điền đáp án</strong> ở cuối Phần I để được chấm điểm.</span>
+              <button type="button" onclick="scrollToQuestion('mcq-answer-sheet')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-xs font-bold transition cursor-pointer shrink-0">
+                Xuống bảng đáp án ↓
+              </button>
+            </div>
+          ` : '';
+
           html += `
             <section class="space-y-4">
               <div class="flex items-center gap-2.5">
@@ -1431,7 +1545,9 @@
                   PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${state.mcqList.length} câu)
                 </h2>
               </div>
+              ${examModeNotice}
               ${mcqCards}
+              ${answerSheetHtml}
             </section>
           `;
         }
@@ -1628,35 +1744,70 @@
         `;
       }
 
+      // ---------- PHẦN IV: TỰ LUẬN (HIỆN TRONG CHẾ ĐỘ LUYỆN TẬP ĐỂ ĐỦ MỌI CÂU ĐỀ CƯƠNG) ----------
+      if (state.mode === 'practice' && !(state.submitted && state.reviewFilter === 'wrong')) {
+        const practiceEssays = ESSAY_DATA.filter(item => state.subject === 'all' || item.subject === state.subject);
+        if (practiceEssays.length > 0) {
+          html += `
+            <section class="space-y-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-1.5 h-6 rounded-full bg-amber-500"></div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                  PHẦN IV. Tự luận (Câu 42 – 45 • Trọn bộ đề cương)
+                </h2>
+              </div>
+              <div id="practice-essay-container" class="space-y-6">
+                ${buildEssayCardsHtml('prac', state.subject)}
+              </div>
+            </section>
+          `;
+        }
+      }
+
       container.innerHTML = html;
     }
 
     function getTfBtnClass(btnVal, userVal, correctVal, reveal) {
-      const selected = userVal === btnVal;
       if (reveal) {
         if (btnVal === correctVal) {
           return 'border-emerald-500 bg-emerald-600 text-white';
         }
-        if (selected && btnVal !== correctVal) {
+        if (userVal === btnVal && btnVal !== correctVal) {
           return 'border-rose-500 bg-rose-600 text-white';
         }
         return 'border-slate-200 bg-white text-slate-400';
       }
-      if (selected) {
+      if (userVal === btnVal) {
         return 'border-indigo-600 bg-indigo-600 text-white shadow-xs';
       }
-      return 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50';
+      return 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100';
     }
 
     /*************************************************************************
-     * 8. XỬ LÝ CHỌN ĐÁP ÁN & CẬP NHẬT PHIẾU TRẢ LỜI
+     * 8. XỬ LÝ CHỌN ĐÁP ÁN & CHẤM ĐIỂM
      *************************************************************************/
     function selectMcq(qId, optIdx) {
       if (state.submitted) return;
       const q = state.mcqList.find(item => item.id === qId);
-      if (!q || q.options[optIdx] === undefined) return;
+      if (!q) return;
       state.answers.mcq[qId] = q.options[optIdx];
       renderExam();
+      renderNavigator();
+    }
+
+    function updateMcqSheet(qId, inputEl, idx) {
+      if (state.submitted) return;
+      const raw = (inputEl.value || '').toUpperCase().replace(/[^ABCD]/g, '');
+      const letter = raw.length > 0 ? raw[raw.length - 1] : '';
+      inputEl.value = letter;
+      if (letter) {
+        state.answers.mcqSheet[qId] = letter;
+        // Tự động chuyển con trỏ sang ô câu tiếp theo để điền nhanh
+        const nextInput = document.getElementById(`sheet-input-${idx + 1}`);
+        if (nextInput) nextInput.focus();
+      } else {
+        delete state.answers.mcqSheet[qId];
+      }
       renderNavigator();
     }
 
@@ -1670,144 +1821,72 @@
     function updateShortAnswer(qId, val) {
       if (state.submitted) return;
       state.answers.short[qId] = val;
+      const q = state.shortList.find(item => item.id === qId);
+      if (q) q._checked = false;
       renderNavigator();
     }
 
     function checkPracticeShort(qId) {
       const q = state.shortList.find(item => item.id === qId);
-      if (q) {
-        q._checked = true;
-        renderExam();
-        renderNavigator();
-      }
-    }
-
-    function scrollToQuestion(domId) {
-      closeMobileDrawer();
-      const el = document.getElementById(domId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (!q) return;
+      q._checked = true;
+      renderExam();
+      renderNavigator();
     }
 
     function getCompletionStats() {
-      let totalItems = state.mcqList.length + state.shortList.length;
-      let doneItems = 0;
+      let total = 0;
+      let answered = 0;
 
       state.mcqList.forEach(q => {
-        if (state.answers.mcq[q.id] !== undefined) doneItems++;
+        total++;
+        if (state.mode === 'exam') {
+          if ((state.answers.mcqSheet[q.id] || '').trim() !== '') answered++;
+        } else {
+          if (state.answers.mcq[q.id] !== undefined) answered++;
+        }
       });
 
       state.tfList.forEach(group => {
-        totalItems += group.statements.length;
         group.statements.forEach(st => {
-          if (state.answers.tf[st.id] !== undefined) doneItems++;
+          total++;
+          if (state.answers.tf[st.id] !== undefined) answered++;
         });
       });
 
       state.shortList.forEach(q => {
-        if ((state.answers.short[q.id] || '').trim() !== '') doneItems++;
+        total++;
+        if ((state.answers.short[q.id] || '').trim() !== '') answered++;
       });
 
-      return { totalItems, doneItems };
+      return { total, answered, unanswered: total - answered };
     }
 
-    function renderNavigator() {
-      const { totalItems, doneItems } = getCompletionStats();
-      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
-
-      document.getElementById('progress-badge').textContent = `${doneItems}/${totalItems} ý`;
-      document.getElementById('progress-bar').style.width = pct + '%';
-
-      let navHtml = '';
-
-      if (state.mcqList.length > 0) {
-        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Phần I: Trắc nghiệm</div><div class="grid grid-cols-5 gap-1.5">`;
-        state.mcqList.forEach((q, idx) => {
-          const ans = state.answers.mcq[q.id];
-          let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
-          if (state.submitted) {
-            cls = ans === q.correct
-              ? 'bg-emerald-500 text-white border-emerald-600'
-              : 'bg-rose-500 text-white border-rose-600';
-          } else if (ans !== undefined) {
-            cls = 'bg-indigo-600 text-white border-indigo-600';
-          }
-          navHtml += `<button onclick="scrollToQuestion('q-${q.id}')" class="h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}">${idx + 1}</button>`;
-        });
-        navHtml += `</div></div>`;
-      }
-
-      if (state.tfList.length > 0) {
-        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Phần II: Đúng / Sai</div><div class="grid grid-cols-3 gap-1.5">`;
-        state.tfList.forEach((group, idx) => {
-          const answeredCount = group.statements.filter(st => state.answers.tf[st.id] !== undefined).length;
-          const correctCount = group.statements.filter(st => state.answers.tf[st.id] === st.answer).length;
-          const total = group.statements.length;
-
-          let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
-          if (state.submitted) {
-            cls = correctCount === total
-              ? 'bg-emerald-500 text-white border-emerald-600'
-              : 'bg-amber-500 text-white border-amber-600';
-          } else if (answeredCount === total) {
-            cls = 'bg-indigo-600 text-white border-indigo-600';
-          } else if (answeredCount > 0) {
-            cls = 'bg-indigo-100 text-indigo-800 border-indigo-300';
-          }
-          navHtml += `<button onclick="scrollToQuestion('q-${group.id}')" class="py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}">Bài ${idx + 1} (${state.submitted ? correctCount : answeredCount}/${total})</button>`;
-        });
-        navHtml += `</div></div>`;
-      }
-
-      if (state.shortList.length > 0) {
-        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Phần III: Trả lời ngắn</div><div class="grid grid-cols-5 gap-1.5">`;
-        state.shortList.forEach((q, idx) => {
-          const val = (state.answers.short[q.id] || '').trim();
-          let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
-          if (state.submitted) {
-            cls = isShortAnswerCorrect(val, q.answer)
-              ? 'bg-emerald-500 text-white border-emerald-600'
-              : 'bg-rose-500 text-white border-rose-600';
-          } else if (val !== '') {
-            cls = 'bg-indigo-600 text-white border-indigo-600';
-          }
-          navHtml += `<button onclick="scrollToQuestion('q-${q.id}')" class="h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}">${idx + 1}</button>`;
-        });
-        navHtml += `</div></div>`;
-      }
-
-      document.getElementById('desktop-nav-content').innerHTML = navHtml;
-      document.getElementById('mobile-nav-content').innerHTML = navHtml;
-    }
-
-    /*************************************************************************
-     * 9. NỘP BÀI & CHẤM ĐIỂM THANG 10
-     *************************************************************************/
     function confirmSubmitExam() {
-      const { totalItems, doneItems } = getCompletionStats();
-      const remaining = totalItems - doneItems;
-      const msg = remaining > 0
-        ? `Bạn vẫn còn ${remaining}/${totalItems} ý chưa trả lời. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`
-        : `Bạn đã hoàn thành toàn bộ ${totalItems}/${totalItems} ý. Bấm Đồng ý để chấm điểm nhé!`;
-
-      showModal('Xác nhận nộp bài', msg, submitExam);
+      if (state.submitted) return;
+      const stats = getCompletionStats();
+      if (stats.unanswered > 0) {
+        showModal(
+          'Xác nhận nộp bài?',
+          `Bạn còn ${stats.unanswered}/${stats.total} ý chưa trả lời. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`,
+          () => submitExam()
+        );
+      } else {
+        showModal(
+          'Xác nhận nộp bài?',
+          `Bạn đã hoàn thành toàn bộ ${stats.total} ý. Xác nhận nộp bài và chấm điểm?`,
+          () => submitExam()
+        );
+      }
     }
 
     function submitExam() {
-      state.submitted = true;
       clearInterval(state.timerInterval);
-      computeAndDisplayResults();
-      updateSubmitButtonsVisibility();
-      setReviewFilter('all');
-      renderNavigator();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      state.submitted = true;
 
-    function computeAndDisplayResults() {
       let mcqCorrect = 0;
       state.mcqList.forEach(q => {
-        if (state.answers.mcq[q.id] === q.correct) mcqCorrect++;
+        if (isMcqCorrect(q)) mcqCorrect++;
       });
 
       let tfTotal = 0;
@@ -1824,22 +1903,135 @@
         if (isShortAnswerCorrect(state.answers.short[q.id], q.answer)) shortCorrect++;
       });
 
+      const totalItems = state.mcqList.length + tfTotal + state.shortList.length;
       const totalCorrect = mcqCorrect + tfCorrect + shortCorrect;
-      const totalAll = state.mcqList.length + tfTotal + state.shortList.length;
-      const score10 = totalAll > 0 ? ((totalCorrect / totalAll) * 10).toFixed(2) : '0.00';
+      const score = totalItems > 0 ? (totalCorrect / totalItems) * 10 : 0;
 
-      document.getElementById('score-headline').textContent = `Điểm số: ${score10} / 10`;
+      document.getElementById('score-headline').textContent = `Điểm số: ${score.toFixed(2)} / 10`;
       document.getElementById('score-subtext').textContent =
-        `Bạn trả lời đúng ${totalCorrect}/${totalAll} ý. Hãy dùng bộ lọc bên dưới để xem lại các câu làm sai nhé!`;
-
+        `Bạn trả lời đúng ${totalCorrect}/${totalItems} ý. Hãy xem chi tiết đáp án bên dưới để rút kinh nghiệm nhé!`;
       document.getElementById('stat-mcq').textContent = `${mcqCorrect}/${state.mcqList.length}`;
       document.getElementById('stat-tf').textContent = `${tfCorrect}/${tfTotal}`;
       document.getElementById('stat-short').textContent = `${shortCorrect}/${state.shortList.length}`;
       document.getElementById('result-banner').classList.remove('hidden');
+
+      updateSubmitButtonsVisibility();
+      renderExam();
+      renderNavigator();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToQuestion(elementId) {
+      closeMobileDrawer();
+      const el = document.getElementById(elementId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     /*************************************************************************
-     * 10. PHẦN TỰ LUẬN (CÂU 42 - 45) – NHẬP BÀI LÀM TRƯỚC KHI XEM GỢI Ý
+     * 9. RENDER PHIẾU TRẢ LỜI (NAVIGATOR)
+     *************************************************************************/
+    function renderNavigator() {
+      const stats = getCompletionStats();
+      const percent = stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
+
+      const badgeEl = document.getElementById('progress-badge');
+      const barEl = document.getElementById('progress-bar');
+      if (badgeEl) badgeEl.textContent = `${stats.answered}/${stats.total}`;
+      if (barEl) barEl.style.width = `${percent}%`;
+
+      let navHtml = '';
+
+      if (state.mcqList.length > 0) {
+        navHtml += `<div><div class="flex items-center justify-between mb-2"><span class="text-[11px] font-bold uppercase text-slate-500">Phần I: Trắc nghiệm</span>${state.mode === 'exam' ? `<button onclick="scrollToQuestion('mcq-answer-sheet')" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">Bảng Đ/A</button>` : ''}</div><div class="grid grid-cols-5 gap-1.5">`;
+        state.mcqList.forEach((q, idx) => {
+          const userAns = state.answers.mcq[q.id];
+          const sheetLetter = (state.answers.mcqSheet[q.id] || '').trim().toUpperCase();
+          const answered = state.mode === 'exam' ? (sheetLetter !== '') : (userAns !== undefined);
+          const hasDraftOnly = state.mode === 'exam' && !answered && userAns !== undefined;
+          const isCorrect = isMcqCorrect(q);
+          const reveal = state.submitted || (state.mode === 'practice' && answered);
+
+          let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          if (reveal) {
+            cls = isCorrect
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else if (answered) {
+            cls = 'bg-indigo-600 text-white border-indigo-600';
+          } else if (hasDraftOnly) {
+            cls = 'bg-amber-50 text-amber-700 border-amber-300 border-dashed';
+          }
+          navHtml += `<button onclick="scrollToQuestion('q-${q.id}')" class="h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}" title="${hasDraftOnly ? 'Mới khoanh trên đề, chưa điền vào bảng đáp án' : ''}">${idx + 1}</button>`;
+        });
+        navHtml += `</div></div>`;
+      }
+
+      if (state.tfList.length > 0) {
+        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Phần II: Đúng / Sai</div><div class="grid grid-cols-2 gap-1.5">`;
+        state.tfList.forEach((group, gIdx) => {
+          const totalSt = group.statements.length;
+          const ansSt = group.statements.filter(st => state.answers.tf[st.id] !== undefined).length;
+          const corrSt = group.statements.filter(st => state.answers.tf[st.id] === st.answer).length;
+
+          let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          if (state.submitted) {
+            cls = corrSt === totalSt
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-amber-100 text-amber-900 border-amber-300';
+          } else if (ansSt === totalSt) {
+            cls = 'bg-indigo-600 text-white border-indigo-600';
+          } else if (ansSt > 0) {
+            cls = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+          }
+          navHtml += `<button onclick="scrollToQuestion('q-${group.id}')" class="px-2 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}">Bài ${gIdx + 1} (${state.submitted ? corrSt : ansSt}/${totalSt})</button>`;
+        });
+        navHtml += `</div></div>`;
+      }
+
+      if (state.shortList.length > 0) {
+        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Phần III: Trả lời ngắn</div><div class="grid grid-cols-5 gap-1.5">`;
+        state.shortList.forEach((q, idx) => {
+          const userVal = (state.answers.short[q.id] || '').trim();
+          const answered = userVal !== '';
+          const isCorrect = isShortAnswerCorrect(userVal, q.answer);
+          const reveal = state.submitted || (state.mode === 'practice' && q._checked);
+
+          let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          if (reveal) {
+            cls = isCorrect
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else if (answered) {
+            cls = 'bg-indigo-600 text-white border-indigo-600';
+          }
+          navHtml += `<button onclick="scrollToQuestion('q-${q.id}')" class="h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}">${idx + 1}</button>`;
+        });
+        navHtml += `</div></div>`;
+      }
+
+      if (state.mode === 'practice') {
+        const practiceEssays = ESSAY_DATA.filter(item => state.subject === 'all' || item.subject === state.subject);
+        if (practiceEssays.length > 0) {
+          navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Phần IV: Tự luận</div><div class="grid grid-cols-4 gap-1.5">`;
+          practiceEssays.forEach(item => {
+            const es = getEssayState(item.id);
+            const cls = es.unlocked
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+            navHtml += `<button onclick="scrollToQuestion('prac-${item.id}')" class="h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}">C${item.num}</button>`;
+          });
+          navHtml += `</div></div>`;
+        }
+      }
+
+      document.getElementById('desktop-nav-content').innerHTML = navHtml;
+      document.getElementById('mobile-nav-content').innerHTML = navHtml;
+    }
+
+    /*************************************************************************
+     * 10. PHẦN TỰ LUẬN (CÂU 42 – 45)
      *************************************************************************/
     function getEssayState(id) {
       if (!state.essays[id]) {
@@ -1853,18 +2045,21 @@
       return state.essays[id];
     }
 
-    function renderEssays() {
-      const container = document.getElementById('essay-container');
+    function buildEssayCardsHtml(prefix, subjectFilter) {
       let html = '';
+      const list = subjectFilter && subjectFilter !== 'all'
+        ? ESSAY_DATA.filter(item => item.subject === subjectFilter)
+        : ESSAY_DATA;
 
-      ESSAY_DATA.forEach(item => {
+      list.forEach(item => {
         const es = getEssayState(item.id);
 
         const chartCheckHtml = item.hasChartCheck ? `
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer select-none">
             <input type="checkbox"
+              id="chk-${prefix}-${item.id}"
               ${es.chartChecked ? 'checked' : ''}
-              onchange="updateEssayChartCheck('${item.id}', this.checked)"
+              onchange="updateEssayChartCheck('${item.id}', this.checked, '${prefix}')"
               class="mt-0.5 w-4 h-4 rounded border-amber-400 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
             <span class="text-xs sm:text-sm font-semibold text-amber-900">
               Em xác nhận đã tự vẽ biểu đồ cột (Ý a) ra giấy trước khi đối chiếu với biểu đồ mẫu.
@@ -1877,11 +2072,11 @@
           const val = es.inputs[inp.key] || '';
           inputsHtml += `
             <div class="space-y-1.5">
-              <label for="textarea-${item.id}-${inp.key}" class="block text-xs sm:text-sm font-bold text-slate-800">
+              <label for="textarea-${prefix}-${item.id}-${inp.key}" class="block text-xs sm:text-sm font-bold text-slate-800">
                 ${escapeHtml(inp.label)}
               </label>
-              <textarea id="textarea-${item.id}-${inp.key}" rows="3"
-                oninput="updateEssayInput('${item.id}', '${inp.key}', this.value)"
+              <textarea id="textarea-${prefix}-${item.id}-${inp.key}" rows="3"
+                oninput="updateEssayInput('${item.id}', '${inp.key}', this.value, '${prefix}')"
                 placeholder="${escapeHtml(inp.placeholder)}"
                 class="w-full p-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition resize-y">${escapeHtml(val)}</textarea>
             </div>
@@ -1889,7 +2084,7 @@
         });
 
         const actionButtonsHtml = !es.unlocked ? `
-          <button type="button" onclick="submitEssay('${item.id}')"
+          <button type="button" onclick="submitEssay('${item.id}', '${prefix}')"
             class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
             Nộp câu trả lời &amp; Xem gợi ý
           </button>
@@ -1919,7 +2114,7 @@
         ` : '';
 
         html += `
-          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <article id="${prefix}-${item.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">Câu ${item.num}</span>
@@ -1939,7 +2134,7 @@
               ${inputsHtml}
             </div>
 
-            <p id="warn-${item.id}" class="hidden text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+            <p id="warn-${prefix}-${item.id}" class="hidden text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
 
             <div class="pt-1">
               ${actionButtonsHtml}
@@ -1950,28 +2145,53 @@
         `;
       });
 
-      container.innerHTML = html;
+      return html;
     }
 
-    function updateEssayInput(id, key, val) {
+    function renderEssays() {
+      const tabContainer = document.getElementById('essay-container');
+      if (tabContainer) {
+        tabContainer.innerHTML = buildEssayCardsHtml('tab', 'all');
+      }
+      const pracContainer = document.getElementById('practice-essay-container');
+      if (pracContainer && state.mode === 'practice') {
+        pracContainer.innerHTML = buildEssayCardsHtml('prac', state.subject);
+      }
+      if (state.mode === 'practice') {
+        renderNavigator();
+      }
+    }
+
+    function updateEssayInput(id, key, val, prefix) {
       const es = getEssayState(id);
       es.inputs[key] = val;
-      const warn = document.getElementById('warn-' + id);
+      const warn = document.getElementById(`warn-${prefix}-${id}`);
       if (warn) warn.classList.add('hidden');
+
+      // Đồng bộ giá trị sang ô tương ứng ở khu vực còn lại mà không làm mất con trỏ gõ
+      const otherPrefix = prefix === 'tab' ? 'prac' : 'tab';
+      const otherEl = document.getElementById(`textarea-${otherPrefix}-${id}-${key}`);
+      if (otherEl && otherEl.value !== val) {
+        otherEl.value = val;
+      }
     }
 
-    function updateEssayChartCheck(id, checked) {
+    function updateEssayChartCheck(id, checked, prefix) {
       const es = getEssayState(id);
       es.chartChecked = checked;
-      const warn = document.getElementById('warn-' + id);
+      const warn = document.getElementById(`warn-${prefix}-${id}`);
       if (warn) warn.classList.add('hidden');
+
+      const otherPrefix = prefix === 'tab' ? 'prac' : 'tab';
+      const otherChk = document.getElementById(`chk-${otherPrefix}-${id}`);
+      if (otherChk) otherChk.checked = checked;
     }
 
-    function submitEssay(id) {
+    function submitEssay(id, prefix) {
       const item = ESSAY_DATA.find(e => e.id === id);
       if (!item) return;
       const es = getEssayState(id);
-      const warn = document.getElementById('warn-' + id);
+      const warn = document.getElementById(`warn-${prefix}-${id}`);
 
       if (item.hasChartCheck && !es.chartChecked) {
         warn.textContent = 'Hãy đánh dấu xác nhận "Em đã tự vẽ biểu đồ cột ra giấy" trước khi xem biểu đồ mẫu nhé!';
@@ -1983,7 +2203,7 @@
       if (emptyInput) {
         warn.textContent = 'Hãy nhập đầy đủ câu trả lời của bạn vào tất cả các ô trước khi xem gợi ý nhé!';
         warn.classList.remove('hidden');
-        const el = document.getElementById(`textarea-${id}-${emptyInput.key}`);
+        const el = document.getElementById(`textarea-${prefix}-${id}-${emptyInput.key}`);
         if (el) el.focus();
         return;
       }
