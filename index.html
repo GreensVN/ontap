@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thi Thử Lịch Sử & Địa Lí 9 - Ôn Tập Cuối Học Kì I</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Custom scrollbar for navigator */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER / TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+              Lịch Sử &amp; Địa Lí 9
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">Ôn tập cuối học kì I • Thi thử trực tuyến</p>
+          </div>
+        </div>
+
+        <!-- Main Tabs: Thi Trắc Nghiệm vs Phần Tự Luận -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="tab-exam" onclick="switchMainTab('exam')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            Đề Thi Trắc Nghiệm
+          </button>
+          <button id="tab-essay" onclick="switchMainTab('essay')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            Phần Tự Luận (Gợi ý)
+          </button>
+        </div>
+
+        <!-- Timer & Mobile Nav Button -->
+        <div id="header-exam-controls" class="flex items-center gap-2 sm:gap-3">
+          <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-sm">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timer-display">45:00</span>
+          </div>
+          <button onclick="openMobileDrawer()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Danh sách</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: EXAM SECTION ==================== -->
+    <div id="view-exam">
+      <!-- Control Bar: Subject Filter, Mode, Shuffle -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- Subject & Mode Selectors -->
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Subject Filter -->
+            <div class="flex flex-col gap-1">
+              <label for="subject-filter" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Phân môn</label>
+              <select id="subject-filter" onchange="handleConfigChange()" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Tất cả (Lịch sử + Địa lí)</option>
+                <option value="history">Chỉ Lịch sử</option>
+                <option value="geography">Chỉ Địa lí</option>
+              </select>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="flex flex-col gap-1">
+              <label for="mode-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chế độ làm bài</label>
+              <select id="mode-select" onchange="handleConfigChange()" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="exam">Thi thử (Đếm ngược 45 phút)</option>
+                <option value="practice">Luyện tập (Xem đáp án ngay)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Action Buttons: Shuffle & Submit -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="confirmShuffle()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Đảo đề thi</span>
+            </button>
+
+            <button id="btn-submit-top" onclick="confirmSubmit()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Nộp bài</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Result Summary Banner (Hidden until submitted) -->
+      <section id="result-banner" class="hidden mb-6 bg-white rounded-2xl border-2 border-indigo-200 shadow-md p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wide mb-1">Kết quả bài làm</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" id="result-title">Hoàn thành bài thi!</h2>
+            <p class="text-sm text-slate-500 mt-0.5" id="result-subtitle">Xem lại chi tiết đáp án đúng/sai và giải thích bên dưới.</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-center bg-indigo-50 border border-indigo-100 rounded-2xl px-5 py-3">
+              <div class="text-xs font-bold text-indigo-500 uppercase">Điểm quy đổi (Thang 10)</div>
+              <div class="text-3xl font-extrabold text-indigo-700" id="result-score-10">0.0</div>
+            </div>
+            <button onclick="startNewExam(true)" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              Làm đề mới
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="result-breakdown">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- 2-Column Layout: Questions on Left, Navigator on Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Questions Container -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-8" id="questions-container">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Desktop Sidebar Navigator -->
+        <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900 text-sm">Bảng điều hướng</h3>
+              <span id="progress-badge-desktop" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0/0</span>
+            </div>
+            <!-- Legend -->
+            <div class="flex flex-wrap gap-2 text-[11px] text-slate-500 mb-3 pb-3 border-b border-slate-100">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>Chưa làm</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>Đã làm</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Đúng</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Sai</span>
+            </div>
+            <!-- Navigator Grid -->
+            <div id="nav-grid-desktop" class="space-y-4 max-h-[60vh] overflow-y-auto custom-scroll pr-1">
+              <!-- Populated dynamically -->
+            </div>
+            <!-- Bottom Submit Button -->
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <button id="btn-submit-sidebar" onclick="confirmSubmit()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                Nộp bài &amp; Chấm điểm
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: ESSAY REVIEW SECTION ==================== -->
+    <div id="view-essay" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Phần IV: Ôn Tập Tự Luận (Tự trả lời &amp; Đối chiếu)</h2>
+          <p class="text-sm text-slate-500 mt-1">Nhập câu trả lời của bạn vào ô bên dưới, sau đó bấm <strong>Nộp bài &amp; Xem gợi ý đáp án</strong> để mở khóa đáp án và biểu đồ mẫu.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="resetAllEssays()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Làm lại tất cả
+          </button>
+        </div>
+      </div>
+
+      <div id="essay-container" class="space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== MOBILE NAVIGATOR DRAWER ==================== -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeMobileDrawer()"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Bảng điều hướng</h3>
+          <span id="progress-badge-mobile" class="text-xs font-semibold text-indigo-600">0/0 đã làm</span>
+        </div>
+        <button onclick="closeMobileDrawer()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto custom-scroll space-y-4" id="nav-grid-mobile">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="p-4 border-t border-slate-200">
+        <button onclick="closeMobileDrawer(); confirmSubmit();" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+          Nộp bài &amp; Chấm điểm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL DIALOG ==================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 z-10">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mb-2">Xác nhận</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="modal-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Hủy
+        </button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. QUESTION BANK DATA
+     *************************************************************************/
+    const RAW_MCQ = [
+      // --- LỊCH SỬ (12 câu) ---
+      {
+        id: 'mcq-1', subject: 'history',
+        question: 'Ba đô thị lớn Hà Nội, Huế, Sài Gòn lần lượt giành được chính quyền trong Tổng khởi nghĩa tháng Tám năm 1945 vào các ngày nào?',
+        options: ['19/8, 23/8 và 25/8.', '18/8, 22/8 và 25/8.', '19/8, 24/8 và 28/8.', '17/8, 23/8 và 26/8.'],
+        answer: '19/8, 23/8 và 25/8.',
+        explanation: 'Hà Nội giành chính quyền ngày 19/8, Huế ngày 23/8 và Sài Gòn ngày 25/8/1945.'
+      },
+      {
+        id: 'mcq-2', subject: 'history',
+        question: 'Ngày 28/8/1945, hai tỉnh cuối cùng ở nước ta giành được chính quyền là những tỉnh nào?',
+        options: ['Đồng Nai Thượng, Hà Tiên.', 'Bắc Giang, Hải Dương.', 'Hà Tĩnh, Quảng Nam.', 'Lào Cai, Lai Châu.'],
+        answer: 'Đồng Nai Thượng, Hà Tiên.',
+        explanation: 'Ngày 28/8/1945, Đồng Nai Thượng và Hà Tiên là hai tỉnh cuối cùng giành chính quyền, đánh dấu thắng lợi của Tổng khởi nghĩa trên cả nước.'
+      },
+      {
+        id: 'mcq-3', subject: 'history',
+        question: 'Ngày 22/12/1944, theo chỉ thị của Hồ Chí Minh, lực lượng vũ trang nào sau đây được thành lập?',
+        options: ['Đội Việt Nam tuyên truyền giải phóng quân.', 'Cứu quốc quân.', 'Việt Nam Giải phóng quân.', 'Du kích Bắc Sơn.'],
+        answer: 'Đội Việt Nam tuyên truyền giải phóng quân.',
+        explanation: 'Ngày 22/12/1944, Đội Việt Nam tuyên truyền giải phóng quân được thành lập tại Cao Bằng do Võ Nguyên Giáp chỉ huy.'
+      },
+      {
+        id: 'mcq-4', subject: 'history',
+        question: 'Sau khi thành lập, Đội Việt Nam tuyên truyền giải phóng quân đã đánh thắng hai trận liên tiếp ở đâu?',
+        options: ['Phay Khắt và Nà Ngần.', 'Bắc Sơn và Vũ Nhai.', 'Đông Khê và Thất Khê.', 'Ba Tơ và Trà Bồng.'],
+        answer: 'Phay Khắt và Nà Ngần.',
+        explanation: 'Ngay sau khi thành lập, Đội đã đánh thắng hai đồn Phay Khắt (25/12/1944) và Nà Ngần (26/12/1944).'
+      },
+      {
+        id: 'mcq-5', subject: 'history',
+        question: 'Sau Chiến tranh thế giới thứ hai, mối quan hệ giữa Liên Xô và Mỹ cùng các nước tư bản Tây Âu đã có sự chuyển biến như thế nào?',
+        options: ['Chuyển từ mối quan hệ đồng minh sang đối đầu nhau.', 'Tiếp tục duy trì quan hệ đồng minh chiến lược lâu dài.', 'Hợp tác toàn diện về kinh tế và quân sự.', 'Chuyển từ đối đầu sang hòa hoãn, trung lập.'],
+        answer: 'Chuyển từ mối quan hệ đồng minh sang đối đầu nhau.',
+        explanation: 'Do sự đối lập về mục tiêu và chiến lược, Mỹ và Liên Xô nhanh chóng chuyển từ đồng minh chống phát xít sang đối đầu trong Chiến tranh lạnh.'
+      },
+      {
+        id: 'mcq-6', subject: 'history',
+        question: 'Tháng 3 - 1947, Tổng thống Mỹ nào đã công khai Chiến lược toàn cầu chống Liên Xô và các nước xã hội chủ nghĩa?',
+        options: ['Tơ-ru-man (Truman).', 'Ru-dơ-ven (Roosevelt).', 'Ai-xen-hao (Eisenhower).', 'Ken-nơ-đi (Kennedy).'],
+        answer: 'Tơ-ru-man (Truman).',
+        explanation: 'Tháng 3/1947, Tổng thống Mỹ H. Truman đọc thông điệp trước Quốc hội, chính thức phát động Chiến tranh lạnh.'
+      },
+      {
+        id: 'mcq-7', subject: 'history',
+        question: 'Năm 1947, Mỹ đã thực hiện kế hoạch nào nhằm giúp 16 nước Tây Âu phục hồi kinh tế?',
+        options: ['Kế hoạch Mác-san (Marshall).', 'Kế hoạch Đô-uýt.', 'Kế hoạch 5 năm.', 'Kế hoạch Schuman.'],
+        answer: 'Kế hoạch Mác-san (Marshall).',
+        explanation: 'Kế hoạch Marshall (6/1947) viện trợ kinh tế giúp 16 nước Tây Âu phục hồi, đồng thời lôi kéo họ vào liên minh chống Liên Xô.'
+      },
+      {
+        id: 'mcq-8', subject: 'history',
+        question: 'Năm 1949, tổ chức liên minh quân sự nào do Mỹ đứng đầu được thành lập nhằm chống lại Liên Xô và các nước xã hội chủ nghĩa?',
+        options: ['Hiệp ước Bắc Đại Tây Dương (NATO).', 'Tổ chức Hiệp ước Vác-sa-va.', 'Khối quân sự Đông Nam Á (SEATO).', 'Hội đồng Tương trợ Kinh tế (SEV).'],
+        answer: 'Hiệp ước Bắc Đại Tây Dương (NATO).',
+        explanation: 'Tháng 4/1949, Mỹ và các nước phương Tây thành lập khối quân sự NATO.'
+      },
+      {
+        id: 'mcq-9', subject: 'history',
+        question: 'Liên Xô và các nước Đông Âu thành lập Hội đồng Tương trợ Kinh tế (SEV) năm 1949 nhằm mục đích gì?',
+        options: [
+          'Tăng cường hợp tác, giúp đỡ lẫn nhau giữa các nước xã hội chủ nghĩa và thúc đẩy sự phát triển kinh tế - kĩ thuật.',
+          'Thành lập liên minh quân sự phòng thủ chung ở châu Âu.',
+          'Cạnh tranh thương mại trực tiếp với các nước châu Á.',
+          'Xóa bỏ hoàn toàn biên giới quốc gia giữa các nước Đông Âu.'
+        ],
+        answer: 'Tăng cường hợp tác, giúp đỡ lẫn nhau giữa các nước xã hội chủ nghĩa và thúc đẩy sự phát triển kinh tế - kĩ thuật.',
+        explanation: 'SEV được thành lập tháng 1/1949 nhằm thúc đẩy hợp tác kinh tế - kĩ thuật giữa Liên Xô và các nước Đông Âu.'
+      },
+      {
+        id: 'mcq-10', subject: 'history',
+        question: 'Việc vào đầu những năm 60 của thế kỉ XX, Liên Xô trở thành cường quốc công nghiệp đứng thứ hai thế giới (sau Mỹ) chứng tỏ điều gì?',
+        options: [
+          'Sự phát triển vượt bậc của nền kinh tế Liên Xô sau những tổn thất nặng nề của Chiến tranh thế giới thứ hai.',
+          'Liên Xô đã vượt qua Mỹ để trở thành nền kinh tế số một thế giới.',
+          'Kinh tế Liên Xô phát triển chủ yếu nhờ viện trợ từ kế hoạch Marshall.',
+          'Liên Xô chỉ tập trung phát triển nông nghiệp mà bỏ qua công nghiệp.'
+        ],
+        answer: 'Sự phát triển vượt bậc của nền kinh tế Liên Xô sau những tổn thất nặng nề của Chiến tranh thế giới thứ hai.',
+        explanation: 'Từ đống tro tàn sau chiến tranh, Liên Xô đã vươn lên mạnh mẽ trở thành cường quốc công nghiệp thứ hai thế giới.'
+      },
+      {
+        id: 'mcq-11', subject: 'history',
+        question: 'Thành tựu phóng thành công vệ tinh nhân tạo (1957) và đưa con người bay vào vũ trụ (1961) chứng tỏ điều gì?',
+        options: [
+          'Liên Xô là nước đi đầu thế giới về khoa học vũ trụ.',
+          'Liên Xô là nước đầu tiên đưa con người đặt chân lên Mặt Trăng.',
+          'Khoa học kĩ thuật Liên Xô hoàn toàn phụ thuộc vào phương Tây.',
+          'Liên Xô chỉ đầu tư cho vũ trụ mà không phát triển kinh tế.'
+        ],
+        answer: 'Liên Xô là nước đi đầu thế giới về khoa học vũ trụ.',
+        explanation: 'Hai sự kiện năm 1957 (Sputnik) và 1961 (Gagarin) mở đầu kỉ nguyên chinh phục vũ trụ, khẳng định vị thế đi đầu của Liên Xô.'
+      },
+      {
+        id: 'mcq-12', subject: 'history',
+        question: 'Sự ra đời của các nhà nước dân chủ nhân dân ở Đông Âu (1944 – 1946) có ý nghĩa lịch sử như thế nào?',
+        options: [
+          'Đưa chủ nghĩa xã hội vượt ra khỏi phạm vi một nước, trở thành một hệ thống thế giới.',
+          'Chấm dứt hoàn toàn sự tồn tại của chủ nghĩa tư bản ở châu Âu.',
+          'Làm tan rã ngay lập tức khối quân sự NATO.',
+          'Đưa Đông Âu trở thành khu vực kinh tế phát triển nhất thế giới.'
+        ],
+        answer: 'Đưa chủ nghĩa xã hội vượt ra khỏi phạm vi một nước, trở thành một hệ thống thế giới.',
+        explanation: 'Từ năm 1944-1946, hệ thống xã hội chủ nghĩa hình thành ở Đông Âu cùng với Liên Xô.'
+      },
+
+      // --- ĐỊA LÍ (12 câu) ---
+      {
+        id: 'mcq-13', subject: 'geography',
+        question: 'Vùng nào có diện tích rừng lớn nhất nước ta hiện nay?',
+        options: ['Trung du và miền núi phía Bắc.', 'Tây Nguyên.', 'Bắc Trung Bộ.', 'Duyên hải Nam Trung Bộ.'],
+        answer: 'Trung du và miền núi phía Bắc.',
+        explanation: 'Trung du và miền núi phía Bắc là vùng có diện tích rừng lớn nhất cả nước (chiếm hơn 35% diện tích rừng cả nước).'
+      },
+      {
+        id: 'mcq-14', subject: 'geography',
+        question: 'Hoạt động trồng rừng của nước ta hiện nay chú trọng phát triển mạnh loại rừng nào?',
+        options: ['Rừng sản xuất cung cấp nguyên liệu.', 'Rừng đặc dụng ven biển.', 'Rừng phòng hộ đầu nguồn là chủ yếu.', 'Rừng ngập mặn ở đồng bằng.'],
+        answer: 'Rừng sản xuất cung cấp nguyên liệu.',
+        explanation: 'Nước ta đẩy mạnh trồng rừng sản xuất để cung cấp nguyên liệu cho công nghiệp chế biến gỗ và giấy.'
+      },
+      {
+        id: 'mcq-15', subject: 'geography',
+        question: 'Khai thác thủy sản biển của nước ta phát triển mạnh nhất ở vùng nào?',
+        options: ['Đồng bằng sông Cửu Long.', 'Đồng bằng sông Hồng.', 'Trung du và miền núi phía Bắc.', 'Tây Nguyên.'],
+        answer: 'Đồng bằng sông Cửu Long.',
+        explanation: 'Đồng bằng sông Cửu Long có ngư trường rộng lớn (Cà Mau - Kiên Giang), dẫn đầu cả nước về sản lượng thủy sản.'
+      },
+      {
+        id: 'mcq-16', subject: 'geography',
+        question: 'Trong cơ cấu sản lượng thủy sản của nước ta hiện nay, xu hướng chuyển dịch nổi bật là gì?',
+        options: [
+          'Tăng tỉ trọng nuôi trồng, giảm tỉ trọng khai thác.',
+          'Tăng tỉ trọng khai thác, giảm tỉ trọng nuôi trồng.',
+          'Giảm cả sản lượng nuôi trồng và khai thác.',
+          'Tỉ trọng nuôi trồng và khai thác không thay đổi.'
+        ],
+        answer: 'Tăng tỉ trọng nuôi trồng, giảm tỉ trọng khai thác.',
+        explanation: 'Nuôi trồng thủy sản phát triển nhanh, chủ động nguồn hàng xuất khẩu nên tỉ trọng ngày càng tăng.'
+      },
+      {
+        id: 'mcq-17', subject: 'geography',
+        question: 'Ngành công nghiệp khai thác than của nước ta phân bố tập trung chủ yếu ở tỉnh nào?',
+        options: ['Quảng Ninh.', 'Lào Cai.', 'Thái Nguyên.', 'Thanh Hóa.'],
+        answer: 'Quảng Ninh.',
+        explanation: 'Bể than Quảng Ninh có trữ lượng lớn nhất và chất lượng tốt nhất nước ta.'
+      },
+      {
+        id: 'mcq-18', subject: 'geography',
+        question: 'Trong cơ cấu sản lượng điện của nước ta hiện nay, loại hình nào đang có tốc độ tăng trưởng nhanh và được khuyến khích phát triển mạnh?',
+        options: ['Điện mặt trời và điện gió.', 'Nhiệt điện chạy dầu.', 'Nhiệt điện than.', 'Điện hạt nhân.'],
+        answer: 'Điện mặt trời và điện gió.',
+        explanation: 'Năng lượng tái tạo (điện mặt trời, điện gió) tăng trưởng rất nhanh nhằm bảo vệ môi trường và đảm bảo an ninh năng lượng.'
+      },
+      {
+        id: 'mcq-19', subject: 'geography',
+        question: 'Ngành công nghiệp sản xuất sản phẩm điện tử, máy vi tính của nước ta phát triển mạnh chủ yếu nhờ yếu tố nào?',
+        options: [
+          'Thu hút mạnh nguồn vốn đầu tư trực tiếp nước ngoài (FDI) và công nghệ hiện đại.',
+          'Nguồn tài nguyên khoáng sản kim loại màu dồi dào.',
+          'Truyền thống sản xuất lâu đời từ thời phong kiến.',
+          'Nguồn nguyên liệu nông sản phong phú.'
+        ],
+        answer: 'Thu hút mạnh nguồn vốn đầu tư trực tiếp nước ngoài (FDI) và công nghệ hiện đại.',
+        explanation: 'Các tập đoàn lớn (Samsung, Intel, Foxconn...) đầu tư FDI mạnh mẽ giúp ngành điện tử Việt Nam bứt phá.'
+      },
+      {
+        id: 'mcq-20', subject: 'geography',
+        question: 'Các nhà máy thủy điện có công suất lớn của nước ta tập trung chủ yếu trên hai hệ thống sông nào?',
+        options: ['Sông Hồng và sông Đồng Nai.', 'Sông Cửu Long và sông Mã.', 'Sông Cả và sông Thu Bồn.', 'Sông Thái Bình và sông Ba.'],
+        answer: 'Sông Hồng và sông Đồng Nai.',
+        explanation: 'Hệ thống sông Hồng (Hòa Bình, Sơn La, Lai Châu...) và sông Đồng Nai (Trị An...) tập trung nhiều thủy điện lớn.'
+      },
+      {
+        id: 'mcq-21', subject: 'geography',
+        question: 'Sông ngòi nước ta có nguồn nước dồi dào, chảy qua địa hình dốc tạo điều kiện thuận lợi phát triển ngành công nghiệp nào?',
+        options: ['Công nghiệp sản xuất thủy điện.', 'Công nghiệp khai thác dầu khí.', 'Công nghiệp luyện kim đen.', 'Công nghiệp dệt may.'],
+        answer: 'Công nghiệp sản xuất thủy điện.',
+        explanation: 'Lưu lượng nước lớn kết hợp địa hình dốc tạo ra trữ năng thủy điện dồi dào.'
+      },
+      {
+        id: 'mcq-22', subject: 'geography',
+        question: 'Hai vùng tập trung nhiều trung tâm công nghiệp sản xuất sản phẩm điện tử, máy vi tính hàng đầu nước ta là:',
+        options: ['Đồng bằng sông Hồng và Đông Nam Bộ.', 'Tây Nguyên và Bắc Trung Bộ.', 'Đồng bằng sông Cửu Long và Tây Nguyên.', 'Duyên hải Nam Trung Bộ và Trung du miền núi phía Bắc.'],
+        answer: 'Đồng bằng sông Hồng và Đông Nam Bộ.',
+        explanation: 'Hà Nội, Bắc Ninh, Hải Phòng (ĐBSH) và TP.HCM, Bình Dương, Đồng Nai (ĐNB) là các trung tâm điện tử hàng đầu.'
+      },
+      {
+        id: 'mcq-23', subject: 'geography',
+        question: 'Hoạt động công nghiệp sản xuất, chế biến thực phẩm gắn bó chặt chẽ với hai yếu tố nào?',
+        options: ['Vùng nguyên liệu và thị trường tiêu thụ.', 'Nguồn khoáng sản và cảng biển.', 'Địa hình núi cao và khí hậu lạnh.', 'Nguồn thủy điện và giao thông đường sắt.'],
+        answer: 'Vùng nguyên liệu và thị trường tiêu thụ.',
+        explanation: 'Ngành chế biến thực phẩm cần gần nguồn nông - lâm - thủy sản và nơi đông dân cư để tiêu thụ.'
+      },
+      {
+        id: 'mcq-24', subject: 'geography',
+        question: 'Xu hướng chuyển dịch cơ cấu ngành công nghiệp nước ta hiện nay là tăng tỉ trọng của nhóm ngành nào?',
+        options: ['Công nghiệp chế biến, chế tạo.', 'Công nghiệp khai khoáng.', 'Công nghiệp khai thác gỗ tự nhiên.', 'Thủ công nghiệp truyền thống.'],
+        answer: 'Công nghiệp chế biến, chế tạo.',
+        explanation: 'Cơ cấu công nghiệp chuyển dịch theo hướng giảm tỉ trọng khai khoáng, tăng tỉ trọng công nghiệp chế biến, chế tạo.'
+      }
+    ];
+
+    const RAW_TF = [
+      {
+        id: 'tf-1', subject: 'history',
+        title: 'Tư liệu về Liên Xô sau Chiến tranh thế giới thứ hai',
+        passage: '“Sau Chiến tranh thế giới thứ hai, Liên Xô đã phải chịu những tổn thất nặng nề: hơn 27 triệu người chết, 1.710 thành phố, hơn 70.000 làng mạc bị tàn phá... Với tinh thần tự lực, tự cường, nhân dân Liên Xô đã hoàn thành kế hoạch 5 năm lần thứ tư (1946 – 1950) trước thời hạn 9 tháng. Năm 1949, Liên Xô chế tạo thành công bom nguyên tử. Năm 1957, Liên Xô là nước đầu tiên phóng thành công vệ tinh nhân tạo và năm 1961 đã phóng con tàu ‘Phương Đông’ đưa nhà du hành vũ trụ Ga-ga-rin bay vòng quanh Trái Đất...”',
+        statements: [
+          { id: 'tf-1-a', text: 'Sau Chiến tranh thế giới thứ hai, Liên Xô chịu tổn thất nặng nề với hơn 27 triệu người chết và 1.710 thành phố bị tàn phá.', answer: true },
+          { id: 'tf-1-b', text: 'Sau Chiến tranh thế giới thứ hai, Liên Xô là quốc gia chịu nhiều tổn thất về người và của.', answer: true },
+          { id: 'tf-1-c', text: 'Năm 1957, nhà du hành vũ trụ Ga-ga-rin đã thực hiện chuyến bay vòng quanh Trái Đất.', answer: false, note: 'Ga-ga-rin bay vào vũ trụ năm 1961 (năm 1957 là phóng vệ tinh nhân tạo).' },
+          { id: 'tf-1-d', text: 'Năm 1949, Liên Xô thành công trong việc chế tạo bom nguyên tử đã giúp Liên Xô phá vỡ thế độc quyền về vũ khí hạt nhân của Mỹ.', answer: true },
+          { id: 'tf-1-e', text: 'Việc hoàn thành kế hoạch 5 năm khôi phục kinh tế (1946 – 1950) trước thời hạn chủ yếu nhờ vào nguồn viện trợ kinh tế to lớn từ các nước Tây Âu.', answer: false, note: 'Nhờ tinh thần tự lực, tự cường của nhân dân Liên Xô.' },
+          { id: 'tf-1-f', text: 'Năm 1957, Liên Xô là quốc gia thứ hai trên thế giới phóng thành công vệ tinh nhân tạo.', answer: false, note: 'Liên Xô là quốc gia đầu tiên.' },
+          { id: 'tf-1-g', text: 'Nhân dân Liên Xô đã hoàn thành kế hoạch 5 năm lần thứ tư (1946 – 1950) chậm hơn dự kiến 9 tháng.', answer: false, note: 'Hoàn thành trước thời hạn 9 tháng.' },
+          { id: 'tf-1-h', text: 'Việc hoàn thành sớm kế hoạch khôi phục kinh tế (1946 – 1950) thể hiện tinh thần tự lực, tự cường của nhân dân Liên Xô.', answer: true },
+          { id: 'tf-1-i', text: 'Những thiệt hại nặng nề sau chiến tranh thế giới thứ hai đã buộc Liên Xô phải phụ thuộc vào viện trợ kinh tế của Mỹ để khôi phục đất nước.', answer: false, note: 'Liên Xô tự lực khôi phục, không phụ thuộc viện trợ Mỹ.' },
+          { id: 'tf-1-j', text: 'Thành tựu phóng tàu vũ trụ năm 1961 đã đưa Liên Xô trở thành nền kinh tế đứng đầu thế giới, vượt qua Mỹ về tổng sản lượng công nghiệp.', answer: false, note: 'Liên Xô đứng thứ hai thế giới về công nghiệp (sau Mỹ).' }
+        ]
+      },
+      {
+        id: 'tf-2', subject: 'history',
+        title: 'Tư liệu về các nước Đông Âu (1950 – 1975)',
+        passage: '“Từ năm 1950 đến đầu những năm 70 của thế kỉ XX, các nước Đông Âu bắt tay vào thực hiện các kế hoạch 5 năm xây dựng chủ nghĩa xã hội với sự giúp đỡ của Liên Xô. Từ những nước nông nghiệp nghèo nàn, lạc hậu, các nước Đông Âu đã trở thành những nước công – nông nghiệp. Đến năm 1975, sản lượng công nghiệp của các nước Đông Âu tăng nhiều lần so với trước chiến tranh; đời sống vật chất và tinh thần của nhân dân dần được cải thiện rõ rệt.”',
+        statements: [
+          { id: 'tf-2-a', text: 'Từ năm 1950 đến đầu những năm 70 của thế kỉ XX, các nước Đông Âu thực hiện các kế hoạch 5 năm xây dựng chủ nghĩa xã hội với sự giúp đỡ của Liên Xô.', answer: true },
+          { id: 'tf-2-b', text: 'Trong quá trình xây dựng chủ nghĩa xã hội, các nước Đông Âu không nhận được sự giúp đỡ nào từ Liên Xô.', answer: false, note: 'Các nước Đông Âu nhận được sự giúp đỡ của Liên Xô.' },
+          { id: 'tf-2-c', text: 'Giai đoạn 1950 – đầu những năm 70 của thế kỉ XX, các nước Đông Âu thực hiện các kế hoạch 5 năm xây dựng chủ nghĩa xã hội.', answer: true },
+          { id: 'tf-2-d', text: 'Sự phát triển mạnh mẽ về kinh tế của các nước Đông Âu giai đoạn 1950 – 1975 đã góp phần củng cố sức mạnh của hệ thống xã hội chủ nghĩa thế giới.', answer: true },
+          { id: 'tf-2-e', text: 'Quá trình thực hiện các kế hoạch 5 năm đã đưa các nước Đông Âu vươn lên trở thành những siêu cường kinh tế đứng đầu thế giới vào năm 1975.', answer: false, note: 'Trở thành các nước công – nông nghiệp, không phải siêu cường đứng đầu thế giới.' },
+          { id: 'tf-2-f', text: 'Trong giai đoạn 1950 – 1975, các nước Đông Âu chỉ tập trung phát triển sản xuất công nghiệp mà không chú trọng cải thiện đời sống của nhân dân.', answer: false, note: 'Đời sống vật chất và tinh thần của nhân dân dần được cải thiện rõ rệt.' },
+          { id: 'tf-2-g', text: 'Đến năm 1975, sản lượng công nghiệp của các nước Đông Âu tăng chậm so với thời kì trước Chiến tranh thế giới thứ hai.', answer: false, note: 'Sản lượng công nghiệp tăng nhiều lần so với trước chiến tranh.' },
+          { id: 'tf-2-h', text: 'Nhờ thực hiện các kế hoạch 5 năm, cơ cấu kinh tế của các nước Đông Âu đã có bước chuyển biến từ nông nghiệp lạc hậu sang công – nông nghiệp.', answer: true },
+          { id: 'tf-2-i', text: 'Những thành tựu kinh tế – xã hội đạt được đến năm 1975 đã góp phần củng cố chế độ xã hội chủ nghĩa và nâng cao vị thế của các nước Đông Âu.', answer: true }
+        ]
+      },
+      {
+        id: 'tf-3', subject: 'history',
+        title: 'Phong trào cách mạng Việt Nam thời kì 1930 – 1939',
+        passage: 'Dựa vào kiến thức đã học về phong trào cách mạng Việt Nam thời kì 1930 – 1939 (Phong trào 1930 – 1931 với đỉnh cao Xô viết Nghệ – Tĩnh và Phong trào dân chủ 1936 – 1939), hãy xác định các nhận định sau là Đúng hay Sai:',
+        statements: [
+          { id: 'tf-3-a', text: 'Chính quyền Xô viết Nghệ – Tĩnh đã thực hiện nhiều chính sách tiến bộ như chia ruộng đất công cho nông dân, bãi bỏ thuế vô lí và mở lớp dạy chữ Quốc ngữ.', answer: true },
+          { id: 'tf-3-b', text: 'Phong trào cách mạng 1930 – 1931 chỉ diễn ra lẻ tẻ ở một vài xã thuộc tỉnh Nghệ An mà không nhận được sự hưởng ứng của các địa phương khác trên cả nước.', answer: false, note: 'Phong trào diễn ra rộng khắp trên cả nước.' },
+          { id: 'tf-3-c', text: 'Thực tiễn hai cuộc "tổng diễn tập" 1930 – 1931 và 1936 – 1939 chứng minh rằng mọi thành công lớn đều đòi hỏi quá trình chuẩn bị lâu dài, kiên trì rèn luyện và tích lũy kinh nghiệm.', answer: true },
+          { id: 'tf-3-d', text: 'Từ sự sụp đổ nhanh chóng của chính quyền Xô viết Nghệ – Tĩnh, có thể kết luận rằng phong trào 1930 – 1931 không có giá trị thực tiễn nào đối với thắng lợi của Cách mạng tháng Tám 1945.', answer: false, note: 'Là cuộc tập dượt đầu tiên cực kì quý báu cho Cách mạng tháng Tám 1945.' },
+          { id: 'tf-3-e', text: 'Trong phong trào 1936 – 1939, Đảng Cộng sản Đông Dương chỉ sử dụng duy nhất hình thức đấu tranh vũ trang bí mật.', answer: false, note: 'Kết hợp công khai và bí mật, hợp pháp và bất hợp pháp.' },
+          { id: 'tf-3-f', text: 'Cuộc khủng hoảng kinh tế thế giới (1939 – 1945) đã tác động nặng nề đến kinh tế Việt Nam, làm cho đời sống của các tầng lớp nhân dân càng thêm khốn khổ.', answer: false, note: 'Khủng hoảng kinh tế thế giới diễn ra năm 1929 – 1933 (1939 – 1945 là Chiến tranh thế giới thứ hai).' },
+          { id: 'tf-3-g', text: 'Chính quyền Xô viết Nghệ – Tĩnh thực hiện chia ruộng đất công và xóa bỏ các hủ tục lạc hậu cho thấy cách mạng chỉ quan tâm đến kinh tế mà bỏ qua đời sống văn hóa – xã hội.', answer: false, note: 'Xóa bỏ hủ tục, dạy chữ Quốc ngữ chính là quan tâm đến đời sống văn hóa – xã hội.' },
+          { id: 'tf-3-h', text: 'Cuộc mít tinh kỉ niệm ngày Quốc tế Lao động (1-5-1938) tại khu Đấu xảo (Hà Nội) là một trong những sự kiện tiêu biểu của phong trào dân chủ 1936 – 1939.', answer: true },
+          { id: 'tf-3-i', text: 'Trong phong trào dân chủ 1936 – 1939, quần chúng nhân dân chỉ đấu tranh bằng hình thức khởi nghĩa vũ trang bí mật, tuyệt đối không tham gia mít tinh công khai.', answer: false, note: 'Quần chúng tham gia rất nhiều cuộc mít tinh, biểu tình công khai.' },
+          { id: 'tf-3-j', text: 'Sự kết hợp hài hòa giữa đấu tranh công khai và bí mật trong thời kì 1936 – 1939 là bài học về tư duy linh hoạt, biết vận dụng đa dạng phương pháp để giải quyết hiệu quả các vấn đề thực tiễn.', answer: true },
+          { id: 'tf-3-k', text: 'Từ thực tiễn phong trào Xô viết Nghệ – Tĩnh, có thể rút ra bài học rằng cách mạng Việt Nam chỉ cần dựa vào lực lượng nông dân ở nông thôn mà không cần xây dựng khối liên minh với giai cấp công nhân.', answer: false, note: 'Bài học lớn là xây dựng khối liên minh công – nông vững chắc.' },
+          { id: 'tf-3-l', text: 'Do bị thực dân Pháp đàn áp khốc liệt vào đầu năm 1931 nên phong trào cách mạng 1930 – 1931 hoàn toàn không để lại giá trị hay bài học kinh nghiệm nào cho cách mạng Việt Nam.', answer: false, note: 'Để lại nhiều bài học kinh nghiệm quý báu về lãnh đạo, liên minh công – nông và mặt trận.' }
+        ]
+      },
+      {
+        id: 'tf-4', subject: 'geography',
+        title: 'Khí hậu vùng Trung du và miền núi Bắc Bộ',
+        passage: '“Vùng Trung du và miền núi Bắc Bộ mang đặc trưng của khí hậu nhiệt đới ẩm gió mùa với mùa đông lạnh, có sự phân hoá giữa khu vực Đông Bắc và Tây Bắc. Đặc điểm khí hậu cho phép vùng phát triển nhiều loại cây trồng có nguồn gốc cận nhiệt và ôn đới.”',
+        statements: [
+          { id: 'tf-4-a', text: 'Khu vực Đông Bắc có khí hậu nhiệt đới ẩm gió mùa, phân hoá theo 3 đai cao: đai nhiệt đới gió mùa, đai cận nhiệt đới gió mùa trên núi, đai ôn đới gió mùa trên núi.', answer: false, note: 'Khu vực Tây Bắc (có dãy Hoàng Liên Sơn cao trên 2600m) mới có đủ 3 đai cao.' },
+          { id: 'tf-4-b', text: 'Vùng Trung du và miền núi Bắc Bộ có khí hậu nhiệt đới ẩm gió mùa với mùa đông lạnh.', answer: true },
+          { id: 'tf-4-c', text: 'Gió mùa Đông Bắc thổi vào mùa đông tạo nên thời tiết lạnh, gió mùa Đông Nam thổi vào mùa hè tạo nên thời tiết nóng và mưa nhiều.', answer: true },
+          { id: 'tf-4-d', text: 'Đặc điểm khí hậu mùa đông lạnh sâu sắc gây trở ngại lớn nên vùng không thể phát triển các loại cây công nghiệp lâu năm.', answer: false, note: 'Vùng phát triển rất mạnh cây công nghiệp lâu năm cận nhiệt như chè, hồi, quế...' },
+          { id: 'tf-4-e', text: 'Khu vực Tây Bắc chịu ảnh hưởng mạnh hơn của gió mùa Đông Bắc kết hợp với địa hình cao nên có mùa đông lạnh hơn khu vực Đông Bắc.', answer: false, note: 'Đông Bắc chịu ảnh hưởng trực tiếp và mạnh hơn của gió mùa Đông Bắc nên có mùa đông lạnh hơn.' },
+          { id: 'tf-4-f', text: 'Khí hậu của vùng tạo thuận lợi cho phát triển cây chè, cây dược liệu như đương quy, tam thất, đỗ trọng,... và trồng rau vụ đông.', answer: true }
+        ]
+      },
+      {
+        id: 'tf-5', subject: 'geography',
+        title: 'Đặc điểm tự nhiên vùng Trung du và miền núi Bắc Bộ',
+        passage: '“Trung du và miền núi Bắc Bộ có diện tích rộng lớn, địa hình chủ yếu là đồi núi và cao nguyên, bị chia cắt mạnh. Khí hậu nhiệt đới ẩm gió mùa có mùa đông lạnh sâu sắc và phân hóa rõ rệt theo độ cao. Vùng có mạng lưới sông ngòi dày đặc với trữ năng thủy điện lớn nhất cả nước, tập trung chủ yếu trên hệ thống sông Hồng; tài nguyên khoáng sản phong phú với nhiều loại có trữ lượng lớn như than, sắt, a-pa-tít, đồng, đất hiếm...”',
+        statements: [
+          { id: 'tf-5-a', text: 'Khí hậu của Trung du và miền núi Bắc Bộ mang tính chất cận xích đạo nóng quanh năm, không có mùa đông lạnh.', answer: false, note: 'Khí hậu nhiệt đới ẩm gió mùa có mùa đông lạnh sâu sắc.' },
+          { id: 'tf-5-b', text: 'Trung du và miền núi Bắc Bộ có trữ năng thủy điện lớn nhất cả nước.', answer: true },
+          { id: 'tf-5-c', text: 'Trung du và miền núi Bắc Bộ có mạng lưới sông ngòi dày đặc với trữ năng thủy điện lớn nhất cả nước, tập trung chủ yếu trên hệ thống sông Hồng.', answer: true },
+          { id: 'tf-5-d', text: 'Các loại khoáng sản có trữ lượng lớn của vùng gồm dầu mỏ, khí tự nhiên và bô-xít.', answer: false, note: 'Dầu mỏ, khí tự nhiên ở thềm lục địa phía Nam; bô-xít ở Tây Nguyên.' },
+          { id: 'tf-5-e', text: 'Các loại khoáng sản có trữ lượng lớn ở Trung du và miền núi Bắc Bộ bao gồm than, sắt, a-pa-tít, đồng, đất hiếm.', answer: true },
+          { id: 'tf-5-f', text: 'Khí hậu có mùa đông lạnh và phân hóa theo độ cao giúp vùng phát triển đa dạng các cây trồng cận nhiệt đới và ôn đới.', answer: true },
+          { id: 'tf-5-g', text: 'Trung du và miền núi Bắc Bộ có diện tích rộng lớn với sự phân hóa khí hậu rõ rệt theo độ cao địa hình.', answer: true },
+          { id: 'tf-5-h', text: 'Địa hình đồi núi bị chia cắt mạnh là thuận lợi chủ yếu giúp vùng phát triển đồng bộ mạng lưới giao thông đường bộ và đường sắt.', answer: false, note: 'Địa hình chia cắt mạnh gây khó khăn lớn cho việc xây dựng và phát triển giao thông.' }
+        ]
+      }
+    ];
+
+    const RAW_SHORT = [
+      {
+        id: 'sa-1', subject: 'geography',
+        question: 'Sản lượng dầu thô (khai thác trong nước) ở nước ta năm 2010 là 14,7 triệu tấn, năm 2020 là 9,7 triệu tấn. So năm 2020 với 2010, sản lượng dầu thô ở nước ta giảm bao nhiêu triệu tấn?',
+        answer: 5, unit: 'triệu tấn',
+        explanation: '14,7 - 9,7 = 5 (triệu tấn).'
+      },
+      {
+        id: 'sa-2', subject: 'geography',
+        question: 'Sản lượng dầu thô (khai thác trong nước) ở nước ta năm 2015 là 16,9 triệu tấn, năm 2024 là 8,1 triệu tấn. So năm 2024 với 2015, sản lượng dầu thô ở nước ta giảm bao nhiêu triệu tấn?',
+        answer: 8.8, unit: 'triệu tấn',
+        explanation: '16,9 - 8,1 = 8,8 (triệu tấn).'
+      },
+      {
+        id: 'sa-3', subject: 'geography',
+        question: 'Gạo xay xát năm 2010 đạt 33,5 triệu tấn; năm 2020 đạt 43,5 triệu tấn. Hãy tính tốc độ tăng trưởng sản lượng Gạo xay xát của nước ta năm 2020 so với năm 2010 (coi năm 2010 = 100%, làm tròn kết quả đến hàng đơn vị của %).',
+        answer: 130, unit: '%',
+        explanation: '(43,5 / 33,5) × 100 ≈ 129,85% → làm tròn đến hàng đơn vị là 130%.'
+      },
+      {
+        id: 'sa-4', subject: 'geography',
+        question: 'Thủy sản ướp đông năm 2010 đạt 1,3 triệu tấn; năm 2020 đạt 2,2 triệu tấn. Hãy tính tốc độ tăng trưởng sản lượng Thủy sản ướp đông của nước ta năm 2020 so với năm 2010 (coi năm 2010 = 100%, làm tròn kết quả đến hàng đơn vị của %).',
+        answer: 169, unit: '%',
+        explanation: '(2,2 / 1,3) × 100 ≈ 169,23% → làm tròn đến hàng đơn vị là 169%.'
+      },
+      {
+        id: 'sa-5', subject: 'geography',
+        question: 'Vùng Trung du và miền núi phía Bắc có sản lượng ngô năm 2010 là 1,6 triệu tấn, năm 2024 là 1,7 triệu tấn. Từ năm 2010 đến 2024, sản lượng ngô tăng bao nhiêu triệu tấn?',
+        answer: 0.1, unit: 'triệu tấn',
+        explanation: '1,7 - 1,6 = 0,1 (triệu tấn).'
+      },
+      {
+        id: 'sa-6', subject: 'geography',
+        question: 'Vùng Trung du và miền núi phía Bắc có sản lượng lúa năm 2010 là 2,8 triệu tấn, năm 2020 là 3,1 triệu tấn. Từ năm 2010 đến 2020, sản lượng lúa tăng bao nhiêu triệu tấn?',
+        answer: 0.3, unit: 'triệu tấn',
+        explanation: '3,1 - 2,8 = 0,3 (triệu tấn).'
+      },
+      {
+        id: 'sa-7', subject: 'geography',
+        question: 'Vùng Trung du và miền núi phía Bắc có số lượng trâu năm 2010 là 1,6 triệu con; năm 2020 là 1,4 triệu con. Từ năm 2010 đến 2020, số lượng trâu giảm bao nhiêu triệu con?',
+        answer: 0.2, unit: 'triệu con',
+        explanation: '1,6 - 1,4 = 0,2 (triệu con).'
+      },
+      {
+        id: 'sa-8', subject: 'geography',
+        question: 'Năm 2024, diện tích rừng của vùng Trung du và miền núi phía Bắc là 5,3 triệu ha, của cả nước là 14,9 triệu ha. Diện tích rừng của vùng chiếm bao nhiêu phần trăm (%) so với cả nước? (làm tròn đến 1 chữ số thập phân)',
+        answer: 35.6, unit: '%',
+        explanation: '(5,3 / 14,9) × 100 ≈ 35,57% → làm tròn đến 1 chữ số thập phân là 35,6%.'
+      },
+      {
+        id: 'sa-9', subject: 'geography',
+        question: 'Năm 2024, diện tích trồng chè của vùng Trung du và miền núi phía Bắc đạt 99,2 nghìn ha, của cả nước là 123,8 nghìn ha. Tỉ trọng diện tích cây chè của vùng so với cả nước đạt bao nhiêu phần trăm (%)? (làm tròn đến 1 chữ số thập phân)',
+        answer: 80.1, unit: '%',
+        explanation: '(99,2 / 123,8) × 100 ≈ 80,129% → làm tròn đến 1 chữ số thập phân là 80,1%.'
+      },
+      {
+        id: 'sa-10', subject: 'geography',
+        question: 'Sản lượng nước tinh khiết ở nước ta năm 2015 là 2 390,1 triệu lít, năm 2020 là 2 606,2 triệu lít. So năm 2020 với 2015, sản lượng nước tinh khiết tăng trưởng bao nhiêu phần trăm (%) (lấy năm 2015 = 100%, làm tròn đến hàng đơn vị)?',
+        answer: 109, unit: '%',
+        explanation: '(2606,2 / 2390,1) × 100 ≈ 109,04% → làm tròn đến hàng đơn vị là 109%.'
+      },
+      {
+        id: 'sa-11', subject: 'geography',
+        question: 'Sản lượng nước tinh khiết ở nước ta năm 2020 là 2 606,2 triệu lít, năm 2024 là 2 941,5 triệu lít. So năm 2024 với 2020, sản lượng nước tinh khiết tăng trưởng bao nhiêu phần trăm (%) (lấy năm 2020 = 100%, làm tròn đến hàng đơn vị)?',
+        answer: 113, unit: '%',
+        explanation: '(2941,5 / 2606,2) × 100 ≈ 112,865% → làm tròn đến hàng đơn vị là 113%.'
+      },
+      {
+        id: 'sa-12', subject: 'geography',
+        question: 'Năm 2024, sản lượng điện tái tạo nước ta là 40,1 tỉ kWh, tổng sản lượng điện là 88,4 tỉ kWh. Tính tỉ trọng điện tái tạo trong tổng sản lượng điện năm 2024 (làm tròn đến 1 chữ số thập phân của %).',
+        answer: 45.4, unit: '%',
+        explanation: '(40,1 / 88,4) × 100 ≈ 45,36% → làm tròn đến 1 chữ số thập phân là 45,4%.'
+      }
+    ];
+
+    const ESSAY_DATA = [
+      {
+        id: 'essay-1', subject: 'Lịch sử',
+        title: 'Câu 1: Trách nhiệm của thế hệ trẻ Việt Nam hiện nay trong việc giữ gìn thành quả của Cách mạng tháng Tám năm 1945 và bảo vệ độc lập, chủ quyền dân tộc trong thời đại mới.',
+        answerHtml: `
+          <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm leading-relaxed">
+            <li>Ra sức học tập, trau dồi kiến thức, làm chủ tri thức và khoa học công nghệ... góp phần xây dựng đất nước ngày càng giàu mạnh.</li>
+            <li>Giữ gìn, phát huy bản sắc văn hóa dân tộc; biết chọn lọc thông tin, cảnh giác và phản bác các quan điểm sai trái, xuyên tạc trên không gian mạng... góp phần bảo vệ vững chắc độc lập, chủ quyền dân tộc trong thời đại mới.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'essay-2', subject: 'Lịch sử',
+        title: 'Câu 2: Chiến tranh lạnh (Nguyên nhân chấm dứt, tác động của chạy đua vũ trang và trách nhiệm các nước hiện nay).',
+        answerHtml: `
+          <div class="space-y-3 text-slate-700 text-sm leading-relaxed">
+            <div>
+              <p class="font-bold text-slate-900">a) Cả Mỹ và Liên Xô đều buộc phải đi đến quyết định chấm dứt cuộc Chiến tranh lạnh, vì:</p>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li>Cuộc chạy đua vũ trang kéo dài đã làm suy giảm nghiêm trọng sức mạnh kinh tế và vị thế của cả hai nước.</li>
+                <li>Cả Mỹ và Liên Xô đều cần tập trung nguồn lực để cải cách, củng cố và phát triển kinh tế trong nước.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">b) Tác động tiêu cực và tác động tích cực của cuộc chạy đua vũ trang trong thời kì Chiến tranh lạnh đối với nhân loại:</p>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li><span class="font-semibold text-rose-700">Tác động tiêu cực:</span> Tiêu tốn tài chính và tài nguyên khổng lồ; đặt nhân loại trước nguy cơ thường trực của một cuộc chiến tranh thế giới mới (hủy diệt hạt nhân).</li>
+                <li><span class="font-semibold text-emerald-700">Tác động tích cực:</span> Thúc đẩy nhiều bước đột phá về khoa học – công nghệ (vệ tinh viễn thông, hàng không vũ trụ, internet...) mà nhân loại vẫn đang thừa hưởng đến ngày nay.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">c) Nhận xét trách nhiệm của các nước trong việc ngăn chặn nguy cơ tái diễn chiến tranh hiện nay:</p>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li>Các nước cần tôn trọng luật pháp quốc tế, giải quyết các tranh chấp bằng biện pháp hòa bình.</li>
+                <li>Các nước cần kiềm chế chạy đua vũ trang, tăng cường đối thoại và hợp tác cùng phát triển.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'essay-3', subject: 'Địa lí',
+        title: 'Câu 3 (Câu 44): Cho bảng số liệu DOANH THU DU LỊCH DO CÁC CƠ SỞ LỮ HÀNH PHỤC VỤ Ở NƯỚC TA GIAI ĐOẠN 2010 – 2024 (Đơn vị: nghìn tỉ đồng)',
+        tableHtml: `
+          <div class="overflow-x-auto my-3">
+            <table class="w-full text-sm text-center border-collapse border border-slate-300 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="border border-slate-300 px-3 py-2 text-left">Năm</th>
+                  <th class="border border-slate-300 px-3 py-2">2010</th>
+                  <th class="border border-slate-300 px-3 py-2">2015</th>
+                  <th class="border border-slate-300 px-3 py-2">2019</th>
+                  <th class="border border-slate-300 px-3 py-2">2020</th>
+                  <th class="border border-slate-300 px-3 py-2">2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-white">
+                  <td class="border border-slate-300 px-3 py-2 text-left font-medium">Doanh thu du lịch (nghìn tỉ đồng)</td>
+                  <td class="border border-slate-300 px-3 py-2">15,5</td>
+                  <td class="border border-slate-300 px-3 py-2">30,4</td>
+                  <td class="border border-slate-300 px-3 py-2">44,7</td>
+                  <td class="border border-slate-300 px-3 py-2">16,5</td>
+                  <td class="border border-slate-300 px-3 py-2">79,0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm text-slate-700"><strong>Yêu cầu:</strong> a) Vẽ biểu đồ cột thể hiện Doanh thu du lịch nước ta, giai đoạn 2010 – 2024. &nbsp; b) Nhận xét sự thay đổi Doanh thu du lịch nước ta, giai đoạn 2010 – 2024.</p>
+        `,
+        answerHtml: `
+          <div class="space-y-4 text-slate-700 text-sm leading-relaxed">
+            <div>
+              <p class="font-bold text-slate-900 mb-2">a) Hình vẽ biểu đồ cột mẫu (Chuẩn Địa lí 9):</p>
+              <div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-xs overflow-x-auto">
+                <svg viewBox="0 0 640 385" class="w-full max-w-2xl mx-auto h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="arrow-44" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                    </marker>
+                  </defs>
+
+                  <!-- Grid lines -->
+                  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3">
+                    <line x1="75" y1="241.7" x2="570" y2="241.7" />
+                    <line x1="75" y1="188.3" x2="570" y2="188.3" />
+                    <line x1="75" y1="135" x2="570" y2="135" />
+                    <line x1="75" y1="81.7" x2="570" y2="81.7" />
+                    <line x1="75" y1="55" x2="570" y2="55" />
+                  </g>
+
+                  <!-- Y-axis & X-axis -->
+                  <line x1="75" y1="295" x2="75" y2="35" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-44)" />
+                  <line x1="75" y1="295" x2="585" y2="295" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-44)" />
+
+                  <!-- Axis Units -->
+                  <text x="18" y="25" font-size="11.5" font-weight="600" fill="#334155">(nghìn tỉ đồng)</text>
+                  <text x="590" y="300" font-size="11.5" font-weight="600" fill="#334155">(Năm)</text>
+
+                  <!-- Y-axis Ticks & Labels -->
+                  <g font-size="11" fill="#475569" text-anchor="end">
+                    <text x="66" y="299">0</text>
+                    <line x1="71" y1="241.7" x2="75" y2="241.7" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="245.7">20</text>
+                    <line x1="71" y1="188.3" x2="75" y2="188.3" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="192.3">40</text>
+                    <line x1="71" y1="135" x2="75" y2="135" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="139">60</text>
+                    <line x1="71" y1="81.7" x2="75" y2="81.7" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="85.7">80</text>
+                    <line x1="71" y1="55" x2="75" y2="55" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="59">90</text>
+                  </g>
+
+                  <!-- Bars (Proportional year spacing: 28px/year) -->
+                  <!-- 2010: 15.5 (x=125) -->
+                  <rect x="114" y="253.7" width="22" height="41.3" rx="2" fill="#3b82f6" />
+                  <text x="125" y="247.5" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">15,5</text>
+                  <text x="125" y="313" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2010</text>
+
+                  <!-- 2015: 30.4 (x=265) -->
+                  <rect x="254" y="213.9" width="22" height="81.1" rx="2" fill="#3b82f6" />
+                  <text x="265" y="207.5" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">30,4</text>
+                  <text x="265" y="313" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2015</text>
+
+                  <!-- 2019: 44.7 (x=377) -->
+                  <rect x="366" y="175.8" width="22" height="119.2" rx="2" fill="#3b82f6" />
+                  <text x="377" y="169.5" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">44,7</text>
+                  <text x="377" y="313" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">2019</text>
+
+                  <!-- 2020: 16.5 (x=405) -->
+                  <rect x="394" y="251.0" width="22" height="44.0" rx="2" fill="#3b82f6" />
+                  <text x="405" y="244.5" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">16,5</text>
+                  <text x="405" y="313" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">2020</text>
+
+                  <!-- 2024: 79.0 (x=517) -->
+                  <rect x="506" y="84.3" width="22" height="210.7" rx="2" fill="#3b82f6" />
+                  <text x="517" y="78" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">79,0</text>
+                  <text x="517" y="313" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2024</text>
+
+                  <!-- Legend Box -->
+                  <g transform="translate(105, 50)">
+                    <rect x="0" y="0" width="165" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+                    <rect x="10" y="9" width="16" height="14" rx="2" fill="#3b82f6" />
+                    <text x="33" y="20" font-size="11.5" font-weight="600" fill="#334155">Doanh thu du lịch</text>
+                  </g>
+
+                  <!-- Chart Title -->
+                  <text x="320" y="348" font-size="12.5" font-weight="800" fill="#0f172a" text-anchor="middle">
+                    BIỂU ĐỒ THỂ HIỆN DOANH THU DU LỊCH NƯỚC TA GIAI ĐOẠN 2010 – 2024
+                  </text>
+                  <text x="320" y="366" font-size="10.5" font-style="italic" fill="#64748b" text-anchor="middle">
+                    (Lưu ý: Khoảng cách giữa năm 2019 và 2020 là 1 năm nên gần nhau hơn so với 2010 – 2015)
+                  </text>
+                </svg>
+              </div>
+
+              <!-- Checklist tiêu chí chấm điểm -->
+              <div class="mt-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
+                <p class="font-bold mb-1">Checklist tiêu chí đạt điểm tối đa khi vẽ biểu đồ:</p>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  <li><strong>Tên biểu đồ:</strong> Viết in hoa, đầy đủ nội dung và giai đoạn (2010 – 2024).</li>
+                  <li><strong>Hệ trục tọa độ:</strong> Có mũi tên ở đỉnh trục tung và đầu phải trục hoành; ghi rõ đơn vị <em>(nghìn tỉ đồng)</em> và <em>(Năm)</em>.</li>
+                  <li><strong>Tỉ lệ &amp; Số liệu:</strong> Chia khoảng cách năm đúng tỉ lệ (2019–2020 gần hơn 2010–2015), ghi chính xác số liệu trên đỉnh mỗi cột.</li>
+                  <li><strong>Chú giải:</strong> Có khung chú giải rõ ràng (ô màu tương ứng với cột).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div>
+              <p class="font-bold text-slate-900">b) Nhận xét:</p>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li>Doanh thu du lịch nước ta giai đoạn 2010 – 2024 có xu hướng tăng mạnh (riêng năm 2020 giảm mạnh xuống 16,5 nghìn tỉ đồng do ảnh hưởng của dịch bệnh, sau đó phục hồi và tăng vọt vào năm 2024).</li>
+                <li>Tính chung cả giai đoạn 2010 – 2024: tăng từ 15,5 nghìn tỉ đồng lên 79,0 nghìn tỉ đồng, tức là <strong>tăng 63,5 nghìn tỉ đồng (gấp 5,1 lần)</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'essay-4', subject: 'Địa lí',
+        title: 'Câu 4 (Câu 45): Cho bảng số liệu TRỊ GIÁ XUẤT KHẨU VÀ NHẬP KHẨU HÀNG HÓA CỦA NƯỚC TA GIAI ĐOẠN 2010 – 2024 (Đơn vị: tỉ USD)',
+        tableHtml: `
+          <div class="overflow-x-auto my-3">
+            <table class="w-full text-sm text-center border-collapse border border-slate-300 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="border border-slate-300 px-3 py-2 text-left">Năm</th>
+                  <th class="border border-slate-300 px-3 py-2">2010</th>
+                  <th class="border border-slate-300 px-3 py-2">2015</th>
+                  <th class="border border-slate-300 px-3 py-2">2020</th>
+                  <th class="border border-slate-300 px-3 py-2">2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-white">
+                  <td class="border border-slate-300 px-3 py-2 text-left font-medium">Xuất khẩu</td>
+                  <td class="border border-slate-300 px-3 py-2">72,2</td>
+                  <td class="border border-slate-300 px-3 py-2">162,2</td>
+                  <td class="border border-slate-300 px-3 py-2">282,6</td>
+                  <td class="border border-slate-300 px-3 py-2">405,9</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="border border-slate-300 px-3 py-2 text-left font-medium">Nhập khẩu</td>
+                  <td class="border border-slate-300 px-3 py-2">84,8</td>
+                  <td class="border border-slate-300 px-3 py-2">165,7</td>
+                  <td class="border border-slate-300 px-3 py-2">262,8</td>
+                  <td class="border border-slate-300 px-3 py-2">381,0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm text-slate-700"><strong>Yêu cầu:</strong> a) Vẽ biểu đồ cột thể hiện trị giá xuất khẩu giai đoạn 2010 – 2024. &nbsp; b) Nhận xét sự thay đổi trị giá xuất khẩu và trị giá nhập khẩu nước ta, giai đoạn 2010 – 2024.</p>
+        `,
+        answerHtml: `
+          <div class="space-y-4 text-slate-700 text-sm leading-relaxed">
+            <div>
+              <p class="font-bold text-slate-900 mb-2">a) Hình vẽ biểu đồ cột mẫu (Chuẩn Địa lí 9):</p>
+              <div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-xs overflow-x-auto">
+                <svg viewBox="0 0 640 380" class="w-full max-w-2xl mx-auto h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="arrow-45" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                    </marker>
+                  </defs>
+
+                  <!-- Grid lines -->
+                  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3">
+                    <line x1="75" y1="241.7" x2="575" y2="241.7" />
+                    <line x1="75" y1="188.3" x2="575" y2="188.3" />
+                    <line x1="75" y1="135" x2="575" y2="135" />
+                    <line x1="75" y1="81.7" x2="575" y2="81.7" />
+                    <line x1="75" y1="55" x2="575" y2="55" />
+                  </g>
+
+                  <!-- Y-axis & X-axis -->
+                  <line x1="75" y1="295" x2="75" y2="35" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-45)" />
+                  <line x1="75" y1="295" x2="590" y2="295" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-45)" />
+
+                  <!-- Axis Units -->
+                  <text x="40" y="25" font-size="11.5" font-weight="600" fill="#334155">(tỉ USD)</text>
+                  <text x="595" y="300" font-size="11.5" font-weight="600" fill="#334155">(Năm)</text>
+
+                  <!-- Y-axis Ticks & Labels -->
+                  <g font-size="11" fill="#475569" text-anchor="end">
+                    <text x="66" y="299">0</text>
+                    <line x1="71" y1="241.7" x2="75" y2="241.7" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="245.7">100</text>
+                    <line x1="71" y1="188.3" x2="75" y2="188.3" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="192.3">200</text>
+                    <line x1="71" y1="135" x2="75" y2="135" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="139">300</text>
+                    <line x1="71" y1="81.7" x2="75" y2="81.7" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="85.7">400</text>
+                    <line x1="71" y1="55" x2="75" y2="55" stroke="#334155" stroke-width="1.5" />
+                    <text x="66" y="59">450</text>
+                  </g>
+
+                  <!-- Bars (Proportional year spacing: 28px/year) -->
+                  <!-- 2010: 72.2 (x=135) -->
+                  <rect x="113" y="256.5" width="44" height="38.5" rx="3" fill="#0d9488" />
+                  <text x="135" y="250" font-size="11.5" font-weight="700" fill="#134e4a" text-anchor="middle">72,2</text>
+                  <text x="135" y="314" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2010</text>
+
+                  <!-- 2015: 162.2 (x=275) -->
+                  <rect x="253" y="208.5" width="44" height="86.5" rx="3" fill="#0d9488" />
+                  <text x="275" y="202" font-size="11.5" font-weight="700" fill="#134e4a" text-anchor="middle">162,2</text>
+                  <text x="275" y="314" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2015</text>
+
+                  <!-- 2020: 282.6 (x=415) -->
+                  <rect x="393" y="144.3" width="44" height="150.7" rx="3" fill="#0d9488" />
+                  <text x="415" y="138" font-size="11.5" font-weight="700" fill="#134e4a" text-anchor="middle">282,6</text>
+                  <text x="415" y="314" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2020</text>
+
+                  <!-- 2024: 405.9 (x=527) -->
+                  <rect x="505" y="78.5" width="44" height="216.5" rx="3" fill="#0d9488" />
+                  <text x="527" y="72" font-size="11.5" font-weight="700" fill="#134e4a" text-anchor="middle">405,9</text>
+                  <text x="527" y="314" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">2024</text>
+
+                  <!-- Legend Box -->
+                  <g transform="translate(105, 50)">
+                    <rect x="0" y="0" width="165" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+                    <rect x="10" y="9" width="16" height="14" rx="2" fill="#0d9488" />
+                    <text x="33" y="20" font-size="11.5" font-weight="600" fill="#334155">Trị giá xuất khẩu</text>
+                  </g>
+
+                  <!-- Chart Title -->
+                  <text x="320" y="348" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle">
+                    BIỂU ĐỒ THỂ HIỆN TRỊ GIÁ XUẤT KHẨU HÀNG HÓA NƯỚC TA GIAI ĐOẠN 2010 – 2024
+                  </text>
+                </svg>
+              </div>
+
+              <!-- Lưu ý quan trọng -->
+              <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <strong>Lưu ý quan trọng:</strong> Đề bài câu a) chỉ yêu cầu vẽ biểu đồ cột thể hiện <strong>trị giá xuất khẩu</strong>, các em <u>không cần vẽ cột nhập khẩu</u> để tránh lạc đề và mất thời gian nhé!
+              </div>
+            </div>
+
+            <div>
+              <p class="font-bold text-slate-900">b) Nhận xét:</p>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li>Trị giá xuất khẩu và nhập khẩu của nước ta giai đoạn 2010 – 2024 đều <strong>tăng liên tục</strong>.</li>
+                <li><strong>Xuất khẩu</strong> tăng từ 72,2 tỉ USD lên 405,9 tỉ USD (<strong>gấp 5,6 lần</strong>).</li>
+                <li><strong>Nhập khẩu</strong> tăng từ 84,8 tỉ USD lên 381,0 tỉ USD (<strong>gấp 4,5 lần</strong>).</li>
+                <li><strong>Xuất khẩu tăng nhanh hơn nhập khẩu</strong> (từ năm 2020 trở đi nước ta chuyển sang xuất siêu).</li>
+              </ul>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    /*************************************************************************
+     * 2. APPLICATION STATE
+     *************************************************************************/
+    let state = {
+      subject: 'all',     // 'all' | 'history' | 'geography'
+      mode: 'exam',       // 'exam' | 'practice'
+      submitted: false,
+      timerSeconds: 45 * 60,
+      timerInterval: null,
+      mcqList: [],
+      tfList: [],
+      shortList: [],
+      answers: {
+        mcq: {},    // { questionId: selectedOptionString }
+        tf: {},     // { statementId: true | false }
+        short: {}   // { questionId: userInputString }
+      }
+    };
+
+    /*************************************************************************
+     * 3. UTILITY FUNCTIONS (SHUFFLE, PARSE NUMBER, MODAL)
+     *************************************************************************/
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function parseVietnameseNumber(str) {
+      if (str === undefined || str === null) return NaN;
+      const cleaned = String(str).trim().replace(/%/g, '').replace(/\s+/g, '').replace(',', '.');
+      if (cleaned === '') return NaN;
+      return Number(cleaned);
+    }
+
+    function isShortAnswerCorrect(userStr, expectedNum) {
+      const val = parseVietnameseNumber(userStr);
+      if (isNaN(val)) return false;
+      return Math.abs(val - expectedNum) < 0.001;
+    }
+
+    function showModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm');
+      const newBtn = confirmBtn.cloneNode(true);
+      confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+      newBtn.addEventListener('click', () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      });
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 4. EXAM INITIALIZATION & SHUFFLING
+     *************************************************************************/
+    function startNewExam(doShuffle = true) {
+      clearInterval(state.timerInterval);
+      state.submitted = false;
+      state.answers = { mcq: {}, tf: {}, short: {} };
+
+      // Filter by subject
+      const filterFn = (item) => state.subject === 'all' || item.subject === state.subject;
+
+      let mcqs = RAW_MCQ.filter(filterFn).map(q => ({
+        ...q,
+        options: doShuffle ? shuffleArray(q.options) : [...q.options]
+      }));
+
+      let tfs = RAW_TF.filter(filterFn).map(passage => ({
+        ...passage,
+        statements: doShuffle ? shuffleArray(passage.statements) : [...passage.statements]
+      }));
+
+      let shorts = RAW_SHORT.filter(filterFn).map(q => ({ ...q }));
+
+      if (doShuffle) {
+        mcqs = shuffleArray(mcqs);
+        tfs = shuffleArray(tfs);
+        shorts = shuffleArray(shorts);
+      }
+
+      state.mcqList = mcqs;
+      state.tfList = tfs;
+      state.shortList = shorts;
+
+      // Reset UI
+      document.getElementById('result-banner').classList.add('hidden');
+      updateSubmitButtonsVisibility();
+      setupTimer();
+      renderExam();
+      renderNavigator();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleConfigChange() {
+      state.subject = document.getElementById('subject-filter').value;
+      state.mode = document.getElementById('mode-select').value;
+      startNewExam(true);
+    }
+
+    function confirmShuffle() {
+      showModal(
+        'Đảo đề thi mới?',
+        'Thứ tự câu hỏi, các phương án A/B/C/D và các ý Đúng/Sai sẽ được đảo ngẫu nhiên. Bài làm hiện tại sẽ được làm mới.',
+        () => startNewExam(true)
+      );
+    }
+
+    /*************************************************************************
+     * 5. TIMER LOGIC
+     *************************************************************************/
+    function setupTimer() {
+      clearInterval(state.timerInterval);
+      const timerBox = document.getElementById('timer-box');
+      const timerDisplay = document.getElementById('timer-display');
+
+      if (state.mode === 'practice') {
+        timerBox.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs sm:text-sm';
+        timerDisplay.textContent = 'Luyện tập';
+        return;
+      }
+
+      state.timerSeconds = 45 * 60;
+      timerBox.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-sm';
+      updateTimerDisplay();
+
+      state.timerInterval = setInterval(() => {
+        if (state.submitted) {
+          clearInterval(state.timerInterval);
+          return;
+        }
+        state.timerSeconds--;
+        updateTimerDisplay();
+        if (state.timerSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.timerSeconds / 60);
+      const s = state.timerSeconds % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (state.timerSeconds <= 300 && state.mode === 'exam') {
+        document.getElementById('timer-box').className =
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-sm animate-pulse';
+      }
+    }
+
+    /*************************************************************************
+     * 6. RENDER EXAM QUESTIONS
+     *************************************************************************/
+    function renderExam() {
+      const container = document.getElementById('questions-container');
+      let html = '';
+
+      // --- PART I: MCQ ---
+      if (state.mcqList.length > 0) {
+        html += `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-indigo-600 pb-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-indigo-900 uppercase tracking-tight">
+                Phần I: Trắc nghiệm chọn 1 đáp án đúng (${state.mcqList.length} câu)
+              </h2>
+            </div>
+        `;
+        state.mcqList.forEach((q, idx) => {
+          const subjectBadge = q.subject === 'history'
+            ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">Lịch sử</span>'
+            : '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Địa lí</span>';
+
+          const userAns = state.answers.mcq[q.id];
+          const showFeedback = state.submitted || (state.mode === 'practice' && userAns !== undefined);
+
+          html += `
+            <div id="q-card-${q.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 transition">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+                  <span class="inline-block font-extrabold text-indigo-600 mr-1">Câu ${idx + 1}.</span>
+                  ${q.question}
+                </div>
+                <div class="shrink-0">${subjectBadge}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${q.options.map((opt, optIdx) => {
+                  const letter = ['A', 'B', 'C', 'D'][optIdx];
+                  const isSelected = userAns === opt;
+                  const isCorrect = opt === q.answer;
+
+                  let btnClass = 'border-slate-200 bg-slate-50/70 hover:bg-indigo-50/60 hover:border-indigo-300 text-slate-700';
+                  let badgeClass = 'bg-white border-slate-300 text-slate-600';
+
+                  if (showFeedback) {
+                    if (isCorrect) {
+                      btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500';
+                      badgeClass = 'bg-emerald-500 border-emerald-500 text-white';
+                    } else if (isSelected && !isCorrect) {
+                      btnClass = 'border-rose-500 bg-rose-50 text-rose-900 ring-1 ring-rose-500';
+                      badgeClass = 'bg-rose-500 border-rose-500 text-white';
+                    } else {
+                      btnClass = 'border-slate-200 bg-slate-50/40 text-slate-400';
+                    }
+                  } else if (isSelected) {
+                    btnClass = 'border-indigo-600 bg-indigo-50 text-indigo-950 ring-1 ring-indigo-600';
+                    badgeClass = 'bg-indigo-600 border-indigo-600 text-white';
+                  }
+
+                  const safeOpt = opt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                  return `
+                    <button type="button" ${state.submitted ? 'disabled' : ''} onclick="selectMcq('${q.id}', '${safeOpt}')"
+                      class="w-full text-left flex items-start gap-3 p-3 rounded-xl border transition text-sm ${btnClass} ${state.submitted ? 'cursor-default' : 'cursor-pointer'}">
+                      <span class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${badgeClass}">${letter}</span>
+                      <span class="leading-snug">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${showFeedback ? `
+                <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${userAns === q.answer ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                  <span class="font-bold">${userAns === q.answer ? 'Chính xác!' : 'Chưa đúng.'}</span> ${q.explanation}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // --- PART II: TRUE / FALSE ---
+      if (state.tfList.length > 0) {
+        html += `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-indigo-600 pb-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-indigo-900 uppercase tracking-tight">
+                Phần II: Trắc nghiệm Đúng – Sai (${state.tfList.length} bài tư liệu)
+              </h2>
+            </div>
+        `;
+        state.tfList.forEach((passage, pIdx) => {
+          const subjectBadge = passage.subject === 'history'
+            ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">Lịch sử</span>'
+            : '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Địa lí</span>';
+
+          html += `
+            <div id="q-card-${passage.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+                  <span class="text-indigo-600">Bài ${pIdx + 1}:</span> ${passage.title}
+                </h3>
+                <div class="shrink-0">${subjectBadge}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-indigo-500 text-xs sm:text-sm text-slate-700 italic leading-relaxed">
+                ${passage.passage}
+              </div>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${passage.statements.map((st, sIdx) => {
+                  const letter = String.fromCharCode(97 + sIdx); // a, b, c...
+                  const userVal = state.answers.tf[st.id];
+                  const showFeedback = state.submitted || (state.mode === 'practice' && userVal !== undefined);
+                  const isCorrect = userVal === st.answer;
+
+                  let rowBg = 'bg-white';
+                  if (showFeedback) {
+                    rowBg = isCorrect ? 'bg-emerald-50/60' : 'bg-rose-50/60';
+                  }
+
+                  const trueBtnClass = userVal === true
+                    ? (showFeedback ? (st.answer === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-indigo-600 text-white border-indigo-600')
+                    : (showFeedback && st.answer === true ? 'bg-emerald-100 text-emerald-800 border-emerald-400 font-bold' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100');
+
+                  const falseBtnClass = userVal === false
+                    ? (showFeedback ? (st.answer === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-indigo-600 text-white border-indigo-600')
+                    : (showFeedback && st.answer === false ? 'bg-emerald-100 text-emerald-800 border-emerald-400 font-bold' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100');
+
+                  return `
+                    <div class="p-3 sm:p-3.5 ${rowBg} transition">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                          <span class="font-bold text-indigo-600 mr-1">${letter})</span> ${st.text}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" ${state.submitted ? 'disabled' : ''} onclick="selectTf('${st.id}', true)"
+                            class="px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition ${trueBtnClass} ${state.submitted ? 'cursor-default' : 'cursor-pointer'}">
+                            Đúng
+                          </button>
+                          <button type="button" ${state.submitted ? 'disabled' : ''} onclick="selectTf('${st.id}', false)"
+                            class="px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition ${falseBtnClass} ${state.submitted ? 'cursor-default' : 'cursor-pointer'}">
+                            Sai
+                          </button>
+                        </div>
+                      </div>
+                      ${showFeedback && !isCorrect && st.note ? `
+                        <div class="mt-2 text-xs text-rose-700 font-medium">
+                          → Đáp án đúng: <strong>${st.answer ? 'Đúng' : 'Sai'}</strong>. ${st.note}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // --- PART III: SHORT ANSWER ---
+      if (state.shortList.length > 0) {
+        html += `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-indigo-600 pb-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-indigo-900 uppercase tracking-tight">
+                Phần III: Trả lời ngắn (${state.shortList.length} câu tính toán Địa lí)
+              </h2>
+            </div>
+        `;
+        state.shortList.forEach((q, idx) => {
+          const userStr = state.answers.short[q.id] || '';
+          const isChecked = state.submitted || (state.mode === 'practice' && q._checked);
+          const isCorrect = isShortAnswerCorrect(userStr, q.answer);
+
+          let inputBorder = 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500';
+          if (isChecked) {
+            inputBorder = isCorrect
+              ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+              : 'border-rose-500 bg-rose-50 text-rose-900';
+          }
+
+          html += `
+            <div id="q-card-${q.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+              <div class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3">
+                <span class="inline-block font-extrabold text-indigo-600 mr-1">Câu ${idx + 1}.</span>
+                ${q.question}
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <input type="text" id="input-${q.id}" value="${userStr.replace(/"/g, '&quot;')}"
+                  ${state.submitted ? 'disabled' : ''}
+                  oninput="updateShortAnswer('${q.id}', this.value)"
+                  placeholder="Nhập số (VD: 35,6 hoặc 35.6)"
+                  class="w-56 sm:w-64 px-3.5 py-2 rounded-xl border text-sm font-semibold focus:outline-none focus:ring-2 transition ${inputBorder}" />
+                <span class="text-sm font-medium text-slate-500">${q.unit}</span>
+                ${state.mode === 'practice' && !state.submitted ? `
+                  <button type="button" onclick="checkPracticeShort('${q.id}')"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition cursor-pointer">
+                    Kiểm tra
+                  </button>
+                ` : ''}
+              </div>
+              ${isChecked ? `
+                <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                  <span class="font-bold">${isCorrect ? 'Chính xác!' : `Chưa đúng. Đáp án: ${String(q.answer).replace('.', ',')} ${q.unit}.`}</span>
+                  <span class="block sm:inline sm:ml-1">Cách tính: ${q.explanation}</span>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    /*************************************************************************
+     * 7. USER INTERACTIONS
+     *************************************************************************/
+    function selectMcq(qId, option) {
+      if (state.submitted) return;
+      state.answers.mcq[qId] = option;
+      renderExam();
+      renderNavigator();
+    }
+
+    function selectTf(stId, val) {
+      if (state.submitted) return;
+      state.answers.tf[stId] = val;
+      renderExam();
+      renderNavigator();
+    }
+
+    function updateShortAnswer(qId, val) {
+      if (state.submitted) return;
+      state.answers.short[qId] = val;
+      renderNavigator();
+    }
+
+    function checkPracticeShort(qId) {
+      const q = state.shortList.find(item => item.id === qId);
+      if (q) {
+        q._checked = true;
+        renderExam();
+        renderNavigator();
+      }
+    }
+
+    /*************************************************************************
+     * 8. NAVIGATOR RENDERING
+     *************************************************************************/
+    function renderNavigator() {
+      let totalItems = state.mcqList.length + state.tfList.length + state.shortList.length;
+      let answeredItems = 0;
+
+      let navHtml = '';
+
+      // Part I
+      if (state.mcqList.length > 0) {
+        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-400 mb-2">Phần I: Trắc nghiệm</div><div class="grid grid-cols-6 gap-1.5">`;
+        state.mcqList.forEach((q, idx) => {
+          const ans = state.answers.mcq[q.id];
+          if (ans !== undefined) answeredItems++;
+          let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+          const showRes = state.submitted || (state.mode === 'practice' && ans !== undefined);
+          if (showRes) {
+            cls = ans === q.answer ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+          } else if (ans !== undefined) {
+            cls = 'bg-indigo-600 text-white';
+          }
+          navHtml += `<button onclick="scrollToCard('q-card-${q.id}')" class="h-8 rounded-lg text-xs font-bold transition ${cls}">${idx + 1}</button>`;
+        });
+        navHtml += `</div></div>`;
+      }
+
+      // Part II
+      if (state.tfList.length > 0) {
+        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-400 mb-2">Phần II: Đúng / Sai</div><div class="grid grid-cols-5 gap-1.5">`;
+        state.tfList.forEach((p, idx) => {
+          const doneCount = p.statements.filter(s => state.answers.tf[s.id] !== undefined).length;
+          if (doneCount === p.statements.length) answeredItems++;
+          let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+          if (state.submitted) {
+            const correctCount = p.statements.filter(s => state.answers.tf[s.id] === s.answer).length;
+            if (correctCount === p.statements.length) cls = 'bg-emerald-500 text-white';
+            else if (correctCount === 0) cls = 'bg-rose-500 text-white';
+            else cls = 'bg-amber-500 text-white';
+          } else if (doneCount === p.statements.length) {
+            cls = 'bg-indigo-600 text-white';
+          } else if (doneCount > 0) {
+            cls = 'bg-indigo-200 text-indigo-900';
+          }
+          navHtml += `<button onclick="scrollToCard('q-card-${p.id}')" class="h-8 rounded-lg text-xs font-bold transition ${cls}">B${idx + 1}</button>`;
+        });
+        navHtml += `</div></div>`;
+      }
+
+      // Part III
+      if (state.shortList.length > 0) {
+        navHtml += `<div><div class="text-[11px] font-bold uppercase text-slate-400 mb-2">Phần III: Trả lời ngắn</div><div class="grid grid-cols-6 gap-1.5">`;
+        state.shortList.forEach((q, idx) => {
+          const val = (state.answers.short[q.id] || '').trim();
+          if (val !== '') answeredItems++;
+          let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+          const showRes = state.submitted || (state.mode === 'practice' && q._checked);
+          if (showRes) {
+            cls = isShortAnswerCorrect(val, q.answer) ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+          } else if (val !== '') {
+            cls = 'bg-indigo-600 text-white';
+          }
+          navHtml += `<button onclick="scrollToCard('q-card-${q.id}')" class="h-8 rounded-lg text-xs font-bold transition ${cls}">${idx + 1}</button>`;
+        });
+        navHtml += `</div></div>`;
+      }
+
+      document.getElementById('nav-grid-desktop').innerHTML = navHtml;
+      document.getElementById('nav-grid-mobile').innerHTML = navHtml;
+      document.getElementById('progress-badge-desktop').textContent = `${answeredItems}/${totalItems}`;
+      document.getElementById('progress-badge-mobile').textContent = `${answeredItems}/${totalItems} đã làm`;
+    }
+
+    function scrollToCard(id) {
+      closeMobileDrawer();
+      const el = document.getElementById(id);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.remove('hidden');
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 9. SUBMIT & GRADING
+     *************************************************************************/
+    function confirmSubmit() {
+      if (state.submitted) return;
+      showModal(
+        'Nộp bài thi?',
+        'Bạn có chắc chắn muốn nộp bài và chấm điểm ngay bây giờ không?',
+        () => submitExam()
+      );
+    }
+
+    function submitExam() {
+      state.submitted = true;
+      clearInterval(state.timerInterval);
+
+      // Grade Part I
+      let mcqCorrect = 0;
+      state.mcqList.forEach(q => {
+        if (state.answers.mcq[q.id] === q.answer) mcqCorrect++;
+      });
+
+      // Grade Part II (by individual statements)
+      let tfTotal = 0;
+      let tfCorrect = 0;
+      state.tfList.forEach(p => {
+        p.statements.forEach(st => {
+          tfTotal++;
+          if (state.answers.tf[st.id] === st.answer) tfCorrect++;
+        });
+      });
+
+      // Grade Part III
+      let shortCorrect = 0;
+      state.shortList.forEach(q => {
+        if (isShortAnswerCorrect(state.answers.short[q.id], q.answer)) shortCorrect++;
+      });
+
+      const totalPoints = state.mcqList.length + tfTotal + state.shortList.length;
+      const earnedPoints = mcqCorrect + tfCorrect + shortCorrect;
+      const score10 = totalPoints > 0 ? ((earnedPoints / totalPoints) * 10).toFixed(2) : '0.00';
+
+      // Display Result Banner
+      document.getElementById('result-score-10').textContent = score10;
+      let breakdownHtml = '';
+      if (state.mcqList.length > 0) {
+        breakdownHtml += `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Phần I: Trắc nghiệm</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">${mcqCorrect} / ${state.mcqList.length} câu đúng</div>
+          </div>
+        `;
+      }
+      if (tfTotal > 0) {
+        breakdownHtml += `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Phần II: Đúng – Sai</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">${tfCorrect} / ${tfTotal} ý đúng</div>
+          </div>
+        `;
+      }
+      if (state.shortList.length > 0) {
+        breakdownHtml += `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Phần III: Trả lời ngắn</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">${shortCorrect} / ${state.shortList.length} câu đúng</div>
+          </div>
+        `;
+      }
+      document.getElementById('result-breakdown').innerHTML = breakdownHtml;
+      document.getElementById('result-banner').classList.remove('hidden');
+
+      updateSubmitButtonsVisibility();
+      renderExam();
+      renderNavigator();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSubmitButtonsVisibility() {
+      const btnTop = document.getElementById('btn-submit-top');
+      const btnSide = document.getElementById('btn-submit-sidebar');
+      if (state.submitted) {
+        btnTop.classList.add('hidden');
+        btnSide.classList.add('hidden');
+      } else {
+        btnTop.classList.remove('hidden');
+        btnSide.classList.remove('hidden');
+      }
+    }
+
+    /*************************************************************************
+     * 10. MAIN TABS & ESSAY SECTION
+     *************************************************************************/
+    function switchMainTab(tab) {
+      const viewExam = document.getElementById('view-exam');
+      const viewEssay = document.getElementById('view-essay');
+      const tabExam = document.getElementById('tab-exam');
+      const tabEssay = document.getElementById('tab-essay');
+      const headerControls = document.getElementById('header-exam-controls');
+
+      if (tab === 'exam') {
+        viewExam.classList.remove('hidden');
+        viewEssay.classList.add('hidden');
+        headerControls.classList.remove('hidden');
+        tabExam.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        tabEssay.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        viewExam.classList.add('hidden');
+        viewEssay.classList.remove('hidden');
+        headerControls.classList.add('hidden');
+        tabEssay.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        tabExam.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    function renderEssays() {
+      const essayMeta = {
+        'essay-1': {
+          label: 'Nhập câu trả lời của bạn (Trách nhiệm của thế hệ trẻ Việt Nam):',
+          placeholder: 'Ví dụ:\n- Ra sức học tập, rèn luyện...\n- Giữ gìn bản sắc văn hóa dân tộc...',
+          rows: 4
+        },
+        'essay-2': {
+          label: 'Nhập câu trả lời của bạn (Trình bày theo các ý a, b, c):',
+          placeholder: 'a) Nguyên nhân Mỹ và Liên Xô chấm dứt Chiến tranh lạnh:\n...\nb) Tác động tiêu cực và tích cực của chạy đua vũ trang:\n...\nc) Trách nhiệm của các nước hiện nay:\n...',
+          rows: 6
+        },
+        'essay-3': {
+          chartNote: 'Ý a) Bạn hãy tự vẽ biểu đồ cột ra giấy (nhớ chia đúng tỉ lệ khoảng cách năm: 2010–2015, 2015–2019, 2019–2020, 2020–2024), sau đó nhập phần nhận xét ý b) vào ô dưới đây để đối chiếu với biểu đồ mẫu nhé!',
+          label: 'Ý b) Nhập nhận xét sự thay đổi Doanh thu du lịch nước ta (2010 – 2024):',
+          placeholder: 'Ví dụ:\n- Xu hướng chung (tăng/giảm, chú ý năm 2020)...\n- Số liệu dẫn chứng (tăng bao nhiêu nghìn tỉ đồng, gấp mấy lần)...',
+          rows: 4
+        },
+        'essay-4': {
+          chartNote: 'Ý a) Bạn hãy tự vẽ biểu đồ cột thể hiện trị giá XUẤT KHẨU ra giấy (lưu ý chỉ vẽ cột Xuất khẩu và chia đúng tỉ lệ năm), sau đó nhập phần nhận xét ý b) vào ô dưới đây để đối chiếu với biểu đồ mẫu nhé!',
+          label: 'Ý b) Nhập nhận xét sự thay đổi trị giá Xuất khẩu và Nhập khẩu (2010 – 2024):',
+          placeholder: 'Ví dụ:\n- Xu hướng của xuất khẩu và nhập khẩu...\n- Dẫn chứng số liệu (tăng bao nhiêu, gấp mấy lần)...\n- So sánh tốc độ tăng giữa xuất khẩu và nhập khẩu...',
+          rows: 4
+        }
+      };
+
+      const container = document.getElementById('essay-container');
+      container.innerHTML = ESSAY_DATA.map(item => {
+        const meta = essayMeta[item.id] || {
+          label: 'Nhập câu trả lời của bạn:',
+          placeholder: 'Gõ câu trả lời của bạn vào đây...',
+          rows: 4
+        };
+        return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${item.subject === 'Lịch sử' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+              ${item.subject}
+            </span>
+            <span id="status-${item.id}" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+              Đã nộp bài
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 leading-relaxed">${item.title}</h3>
+          ${item.tableHtml || ''}
+
+          ${meta.chartNote ? `
+            <div class="mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-800 flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>${meta.chartNote}</span>
+            </div>
+          ` : ''}
+
+          <!-- Ô nhập câu trả lời của học sinh -->
+          <div class="mt-4">
+            <label for="textarea-${item.id}" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+              ${meta.label}
+            </label>
+            <textarea id="textarea-${item.id}" rows="${meta.rows}"
+              oninput="clearEssayWarning('${item.id}')"
+              placeholder="${meta.placeholder}"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition resize-y"></textarea>
+
+            <!-- Thông báo nhắc nhở khi chưa nhập nội dung -->
+            <p id="warn-${item.id}" class="hidden mt-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+              Hãy nhập câu trả lời của bạn trước khi xem gợi ý nhé!
+            </p>
+          </div>
+
+          <!-- Các nút điều khiển -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" onclick="submitEssay('${item.id}')" id="btn-submit-${item.id}"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Nộp bài &amp; Xem gợi ý đáp án</span>
+            </button>
+
+            <button type="button" onclick="toggleEssayHint('${item.id}')" id="btn-toggle-${item.id}"
+              class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition cursor-pointer">
+              <span>Ẩn gợi ý</span>
+            </button>
+
+            <button type="button" onclick="resetEssay('${item.id}')" id="btn-reset-${item.id}"
+              class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+              <span>Làm lại câu này</span>
+            </button>
+          </div>
+
+          <!-- Phần gợi ý đáp án (ẩn cho đến khi nộp bài) -->
+          <div id="ans-${item.id}" class="hidden mt-4 p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Gợi ý đáp án chi tiết để đối chiếu</div>
+            ${item.answerHtml}
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function clearEssayWarning(id) {
+      const warn = document.getElementById(`warn-${id}`);
+      if (warn) warn.classList.add('hidden');
+    }
+
+    function submitEssay(id) {
+      const textarea = document.getElementById(`textarea-${id}`);
+      const warn = document.getElementById(`warn-${id}`);
+      const value = textarea ? textarea.value.trim() : '';
+
+      if (!value) {
+        if (warn) warn.classList.remove('hidden');
+        if (textarea) textarea.focus();
+        return;
+      }
+
+      if (warn) warn.classList.add('hidden');
+      document.getElementById(`ans-${id}`).classList.remove('hidden');
+      document.getElementById(`status-${id}`).classList.remove('hidden');
+      document.getElementById(`btn-submit-${id}`).classList.add('hidden');
+
+      const btnToggle = document.getElementById(`btn-toggle-${id}`);
+      btnToggle.classList.remove('hidden');
+      btnToggle.innerHTML = '<span>Ẩn gợi ý</span>';
+
+      document.getElementById(`btn-reset-${id}`).classList.remove('hidden');
+    }
+
+    function toggleEssayHint(id) {
+      const ans = document.getElementById(`ans-${id}`);
+      const btn = document.getElementById(`btn-toggle-${id}`);
+      const isHidden = ans.classList.contains('hidden');
+      if (isHidden) {
+        ans.classList.remove('hidden');
+        btn.innerHTML = '<span>Ẩn gợi ý</span>';
+      } else {
+        ans.classList.add('hidden');
+        btn.innerHTML = '<span>Hiện lại gợi ý</span>';
+      }
+    }
+
+    function resetEssay(id) {
+      const textarea = document.getElementById(`textarea-${id}`);
+      if (textarea) textarea.value = '';
+      clearEssayWarning(id);
+      document.getElementById(`ans-${id}`).classList.add('hidden');
+      document.getElementById(`status-${id}`).classList.add('hidden');
+      document.getElementById(`btn-submit-${id}`).classList.remove('hidden');
+      document.getElementById(`btn-toggle-${id}`).classList.add('hidden');
+      document.getElementById(`btn-reset-${id}`).classList.add('hidden');
+    }
+
+    function resetAllEssays() {
+      ESSAY_DATA.forEach(item => resetEssay(item.id));
+    }
+
+    function toggleEssay(id) {
+      const ans = document.getElementById(`ans-${id}`);
+      const btn = document.getElementById(`btn-${id}`);
+      const isHidden = ans.classList.contains('hidden');
+      if (isHidden) {
+        ans.classList.remove('hidden');
+        btn.innerHTML = '<span>Ẩn gợi ý đáp án</span>';
+      } else {
+        ans.classList.add('hidden');
+        btn.innerHTML = '<span>Xem gợi ý đáp án</span>';
+      }
+    }
+
+    function toggleAllEssays(show) {
+      ESSAY_DATA.forEach(item => {
+        const ans = document.getElementById(`ans-${item.id}`);
+        const btn = document.getElementById(`btn-${item.id}`);
+        if (show) {
+          ans.classList.remove('hidden');
+          btn.innerHTML = '<span>Ẩn gợi ý đáp án</span>';
+        } else {
+          ans.classList.add('hidden');
+          btn.innerHTML = '<span>Xem gợi ý đáp án</span>';
+        }
+      });
+    }
+
+    /*************************************************************************
+     * 11. BOOTSTRAP ON LOAD
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      renderEssays();
+      startNewExam(true);
+    });
+  </script>
+</body>
+</html>
